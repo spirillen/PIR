@@ -27,6 +27,7 @@ import { About } from '../../../PeerTube/shared/models/server'
 const instancesRouter = express.Router()
 
 instancesRouter.get('/hosts',
+  instancesListValidator,
   instanceHostsValidator,
   paginationValidator,
   instanceHostsSortValidator,
@@ -131,35 +132,41 @@ async function createInstance (options: {
 }
 
 async function listInstances (req: express.Request, res: express.Response) {
-  const signup = req.query.signup
-  const healthy = req.query.healthy
-  const nsfwPolicy = req.query.nsfwPolicy
-  const search: string = req.query.search
-  const minUserQuota = req.query.minUserQuota
-  const categoriesOr = req.query.categoriesOr
-  const languagesOr = req.query.languagesOr
-
-  const resultList = await InstanceModel.listForApi({
+  const options = {
     start: req.query.start,
     count: req.query.count,
     sort: req.query.sort,
-    signup,
-    healthy,
-    nsfwPolicy,
-    search,
-    categoriesOr,
-    languagesOr,
-    minUserQuota
-  })
+    signup: req.query.signup,
+    healthy: req.query.healthy,
+    nsfwPolicy: req.query.nsfwPolicy,
+    search: req.query.search,
+    categoriesOr: req.query.categoriesOr,
+    languagesOr: req.query.languagesOr,
+    minUserQuota: req.query.minUserQuota
+  }
+
+  const resultList = await InstanceModel.listForApi(options)
 
   return res.json(getFormattedObjects(resultList.data, resultList.total))
 }
 
 
 async function listInstanceHosts (req: express.Request, res: express.Response) {
-  const since = req.query.since
+  const options = {
+    start: req.query.start,
+    count: req.query.count,
+    sort: req.query.sort,
+    signup: req.query.signup,
+    healthy: req.query.healthy,
+    nsfwPolicy: req.query.nsfwPolicy,
+    search: req.query.search,
+    categoriesOr: req.query.categoriesOr,
+    languagesOr: req.query.languagesOr,
+    minUserQuota: req.query.minUserQuota,
+    since: req.query.since
+  }
 
-  const resultList = await InstanceModel.listForHostsApi(req.query.start, req.query.count, req.query.sort, { since })
+  const resultList = await InstanceModel.listForHostsApi(options)
 
   return res.json({
     total: resultList.total,

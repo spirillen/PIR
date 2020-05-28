@@ -12,6 +12,7 @@ import * as sequelize from 'sequelize'
 import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { InstanceHost } from '../../shared/models/instance-host.model'
 import { NSFWPolicyType } from '../../PeerTube/shared/models/videos/nsfw-policy.type'
+import { InstanceFilters } from 'shared/models/instance-filters.model'
 
 @Table({
   tableName: 'instance',
@@ -83,112 +84,13 @@ export class InstanceModel extends Model<InstanceModel> {
     return InstanceModel.findOne(query)
   }
 
-  static listForApi (options: {
-    start: number,
-    count: number,
-    sort: string,
-    signup?: string,
-    healthy?: string,
-    nsfwPolicy?: NSFWPolicyType[],
-    minUserQuota?: number,
-    search?: string,
-    categoriesOr?: number[],
-    languagesOr?: string[]
-  }) {
-    const whereAnd: WhereOptions[] = [
-      {
-        blacklisted: false
-      }
-    ]
-
+  static listForApi (options: InstanceFilters) {
     const query: FindAndCountOptions = {
       offset: options.start,
       limit: options.count,
-      order: InstanceModel.getSort(options.sort)
+      order: InstanceModel.getSort(options.sort),
+      where: { [Op.and]: InstanceModel.buildWhereFilters(options) }
     }
-
-    if (options.healthy !== undefined) {
-      const symbol = options.healthy === 'true' ? Op.gte : Op.lt
-
-      whereAnd.push({
-        score: {
-          [symbol]: INSTANCE_SCORE.HEALTHY_AT
-        }
-      })
-    }
-
-    if (options.signup !== undefined) {
-      whereAnd.push({
-        config: {
-          signup: {
-            allowed: options.signup === 'true'
-          }
-        }
-      })
-    }
-
-    if (options.nsfwPolicy !== undefined) {
-      whereAnd.push({
-        config: {
-          instance: {
-            defaultNSFWPolicy: {
-              [ Op.any ]: options.nsfwPolicy
-            }
-          }
-        }
-      })
-    }
-
-    if (options.search) {
-      whereAnd.push({
-        host: {
-          [ Op.iLike ]: `%${options.search}%`
-        }
-      })
-    }
-
-    if (Array.isArray(options.languagesOr)) {
-      whereAnd.push({
-        languages: {
-          [ Op.overlap ]: options.languagesOr
-        }
-      })
-    }
-
-    if (Array.isArray(options.categoriesOr)) {
-      whereAnd.push({
-        categories: {
-          [ Op.overlap ]: options.categoriesOr
-        }
-      })
-    }
-
-    if (options.minUserQuota) {
-      whereAnd.push({
-        [ Op.or ]: [
-          {
-            config: {
-              user: {
-                videoQuota: {
-                  [ Op.gte ]: options.minUserQuota
-                }
-              }
-            }
-          },
-          {
-            config: {
-              user: {
-                videoQuota: {
-                  [ Op.eq ]: -1
-                }
-              }
-            }
-          }
-        ]
-      })
-    }
-
-    query.where = { [Op.and]: whereAnd }
 
     return InstanceModel.findAndCountAll(query)
       .then(({ rows, count }) => {
@@ -199,23 +101,22 @@ export class InstanceModel extends Model<InstanceModel> {
       })
   }
 
-  static listForHostsApi (start: number, count: number, sort: string, filters: { since?: string }) {
-    const query = {
-      attributes: [ 'host', 'createdAt' ],
-      offset: start,
-      limit: count,
-      order: InstanceModel.getSort(sort),
-      where: {
-        blacklisted: false
-      }
-    }
-
-    if (filters.since !== undefined) {
-      Object.assign(query.where, {
+  static listForHostsApi (options: InstanceFilters & { since?: string }) {
+    const whereAnd = InstanceModel.buildWhereFilters(options)
+    if (options.since !== undefined) {
+      whereAnd.push({
         createdAt: {
-          [Op.gte]: filters.since
+          [Op.gte]: options.since
         }
       })
+    }
+
+    const query: FindAndCountOptions = {
+      attributes: [ 'host', 'createdAt' ],
+      offset: options.start,
+      limit: options.count,
+      order: InstanceModel.getSort(options.sort),
+      where: { [Op.and]: whereAnd }
     }
 
     return InstanceModel.findAndCountAll(query)
@@ -310,6 +211,98 @@ export class InstanceModel extends Model<InstanceModel> {
         totalVideoViews: res.totalVideoViews,
         totalVideoFilesSize: res.totalVideoFilesSize
       }))
+  }
+
+  private static buildWhereFilters (options: InstanceFilters) {
+    const whereAnd: WhereOptions[] = [
+      {
+        blacklisted: false
+      }
+    ]
+
+
+    if (options.healthy !== undefined) {
+      const symbol = options.healthy === 'true' ? Op.gte : Op.lt
+
+      whereAnd.push({
+        score: {
+          [symbol]: INSTANCE_SCORE.HEALTHY_AT
+        }
+      })
+    }
+
+    if (options.signup !== undefined) {
+      whereAnd.push({
+        config: {
+          signup: {
+            allowed: options.signup === 'true'
+          }
+        }
+      })
+    }
+
+    if (options.nsfwPolicy !== undefined) {
+      whereAnd.push({
+        config: {
+          instance: {
+            defaultNSFWPolicy: {
+              [ Op.any ]: options.nsfwPolicy
+            }
+          }
+        }
+      })
+    }
+
+    if (options.search) {
+      whereAnd.push({
+        host: {
+          [ Op.iLike ]: `%${options.search}%`
+        }
+      })
+    }
+
+    if (Array.isArray(options.languagesOr)) {
+      whereAnd.push({
+        languages: {
+          [ Op.overlap ]: options.languagesOr
+        }
+      })
+    }
+
+    if (Array.isArray(options.categoriesOr)) {
+      whereAnd.push({
+        categories: {
+          [ Op.overlap ]: options.categoriesOr
+        }
+      })
+    }
+
+    if (options.minUserQuota) {
+      whereAnd.push({
+        [ Op.or ]: [
+          {
+            config: {
+              user: {
+                videoQuota: {
+                  [ Op.gte ]: options.minUserQuota
+                }
+              }
+            }
+          },
+          {
+            config: {
+              user: {
+                videoQuota: {
+                  [ Op.eq ]: -1
+                }
+              }
+            }
+          }
+        ]
+      })
+    }
+
+    return whereAnd
   }
 
   private static listBadInstances () {
