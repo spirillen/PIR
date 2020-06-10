@@ -6,6 +6,7 @@ import { isTestInstance } from './core-utils'
 import { faultTolerantResolve } from './utils'
 import { doRequest } from './requests'
 import { About } from '../../PeerTube/shared/models/server'
+import { REQUEST_TIMEOUT } from 'server/initializers/constants'
 
 async function fetchInstanceConfig (host: string) {
   const path = '/api/v1/config'
@@ -14,7 +15,7 @@ async function fetchInstanceConfig (host: string) {
     uri: getScheme() + host + path,
     method: 'GET',
     json: true,
-    timeout: 5000
+    timeout: REQUEST_TIMEOUT
   }
 
   const { body } = await doRequest(options)
@@ -28,7 +29,7 @@ async function fetchInstanceAbout (host: string) {
     uri: getScheme() + host + path,
     method: 'GET',
     json: true,
-    timeout: 5000
+    timeout: REQUEST_TIMEOUT
   }
 
   const { body } = await doRequest(options)
@@ -42,7 +43,7 @@ async function fetchInstanceStats (host: string) {
     uri: getScheme() + host + path,
     method: 'GET',
     json: true,
-    timeout: 5000
+    timeout: REQUEST_TIMEOUT
   }
 
   const { body } = await doRequest(options)

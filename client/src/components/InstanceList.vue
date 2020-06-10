@@ -47,7 +47,7 @@
 
         <div
           v-else-if="props.column.field === 'health'" class="icon-cell"
-          :title="'Over the course of the last 4 days, the instance was available ' + props.row.health + '% of the time.'"
+          :title="'In recent days, the instance was available ' + props.row.health + '% of the time.'"
         >
           <font-awesome-icon class="health-icon"
                              :icon="getIcon(props.row.health)" :style="{ color: getIconColor(props.row.health) }"
