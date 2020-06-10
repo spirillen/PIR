@@ -6,7 +6,7 @@ import { isTestInstance } from './core-utils'
 import { faultTolerantResolve } from './utils'
 import { doRequest } from './requests'
 import { About } from '../../PeerTube/shared/models/server'
-import { REQUEST_TIMEOUT } from 'server/initializers/constants'
+import { REQUEST_TIMEOUT } from '../initializers/constants'
 
 async function fetchInstanceConfig (host: string) {
   const path = '/api/v1/config'
