@@ -41,8 +41,8 @@
           <span v-else>&#x274C;</span>
         </div>
 
-        <div class="text-center" style="max-height:20px;" v-else-if="props.column.field === 'country'" :title="props.row.country">
-          <country-flag v-if="props.row.country" :country="props.row.country" style="margin-top:-21px;"/>
+        <div class="text-center country-flag" v-else-if="props.column.field === 'country'" :title="props.row.country">
+          <country-flag v-if="props.row.country" :country="props.row.country"/>
         </div>
 
         <div
@@ -97,6 +97,13 @@
       width: 20px !important;
       height: 20px !important;
     }
+  }
+
+  .country-flag {
+    max-height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .top-text {
