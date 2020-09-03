@@ -66,7 +66,7 @@ app.use(function (err, req, res, next) {
     error = err.stack || err.message || err
   }
 
-  logger.error('Error in controller.', { error })
+  logger.error({ error }, 'Error in controller.')
   return res.status(err.status || 500).end()
 })
 

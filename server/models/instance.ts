@@ -1,18 +1,16 @@
+import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
+import { InstanceConnectivityStats } from 'shared/models/instance-connectivity-stats.model'
+import { InstanceFilters } from 'shared/models/instance-filters.model'
 import { ServerConfig } from '../../PeerTube/shared/models'
 import { About } from '../../PeerTube/shared/models/server/about.model'
 import { ServerStats } from '../../PeerTube/shared/models/server/server-stats.model'
-import { InstanceConnectivityStats } from 'shared/models/instance-connectivity-stats.model'
+import { InstanceHost } from '../../shared/models/instance-host.model'
 import { Instance } from '../../shared/models/instance.model'
 import { isHostValid } from '../helpers/custom-validators/instances'
 import { logger } from '../helpers/logger'
 import { INSTANCE_SCORE } from '../initializers/constants'
 import { getSort, throwIfNotValid } from './utils'
-import * as sequelize from 'sequelize'
-import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
-import { InstanceHost } from '../../shared/models/instance-host.model'
-import { NSFWPolicyType } from '../../PeerTube/shared/models/videos/nsfw-policy.type'
-import { InstanceFilters } from 'shared/models/instance-filters.model'
 
 @Table({
   tableName: 'instance',
@@ -197,15 +195,21 @@ export class InstanceModel extends Model<InstanceModel> {
       'SUM((stats->>\'totalLocalVideos\')::integer) as "totalVideos", ' +
       'SUM((stats->>\'totalLocalVideoComments\')::integer) as "totalVideoComments", ' +
       'SUM((stats->>\'totalLocalVideoViews\')::integer) as "totalVideoViews", ' +
-      'SUM((stats->>\'totalLocalVideoFilesSize\')::bigint) as "totalVideoFilesSize" ' +
+      'SUM((stats->>\'totalLocalVideoFilesSize\')::bigint) as "totalVideoFilesSize", ' +
+      'SUM((stats->>\'totalDailyActiveUsers\')::integer) as "totalDailyActiveUsers", ' +
+      'SUM((stats->>\'totalWeeklyActiveUsers\')::integer) as "totalWeeklyActiveUsers", ' +
+      'SUM((stats->>\'totalMonthlyActiveUsers\')::integer) as "totalMonthlyActiveUsers" ' +
       'FROM "instance" ' +
       'WHERE blacklisted IS FALSE'
 
-    return InstanceModel.sequelize.query(query, { type: sequelize.QueryTypes.SELECT })
+    return InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT })
       .then(([ res ]) => res)
       .then((res: any) => ({
         totalInstances: res.totalInstances,
         totalUsers: res.totalUsers,
+        totalDailyActiveUsers: res.totalDailyActiveUsers,
+        totalWeeklyActiveUsers: res.totalWeeklyActiveUsers,
+        totalMonthlyActiveUsers: res.totalMonthlyActiveUsers,
         totalVideos: res.totalVideos,
         totalVideoComments: res.totalVideoComments,
         totalVideoViews: res.totalVideoViews,

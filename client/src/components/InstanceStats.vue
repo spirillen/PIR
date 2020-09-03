@@ -75,6 +75,7 @@
   import { Component, Vue } from 'vue-property-decorator'
 
   import { InstanceStats as InstanceStatsModel } from '../../../shared/models/instance-stats.model'
+  import { GlobalStats } from '../../../shared/models/global-stats.model'
   import { getInstanceStats } from '../shared/instance-http'
 
   import * as bytes from 'bytes'
@@ -91,7 +92,7 @@
     }
   })
   export default class InstanceStats extends Vue {
-    stats: InstanceStatsModel | null = null
+    stats: GlobalStats = null
 
     async mounted () {
       this.stats = await getInstanceStats()

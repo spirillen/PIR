@@ -1,9 +1,9 @@
 import axios from 'axios'
 import { ResultList } from '../../../PeerTube/shared/models/result-list.model'
+import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
+import { GlobalStats } from '../../../shared/models/global-stats.model'
 import { Instance } from '../../../shared/models/instance.model'
 import { buildApiUrl } from './utils'
-import { InstanceStats } from '../../../shared/models/instance-stats.model'
-import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
 
 const baseInstancePath = '/api/v1/instances'
 
@@ -27,7 +27,7 @@ function addInstance (host: string) {
 }
 
 function getInstanceStats () {
-  return axios.get<InstanceStats>(buildApiUrl(baseInstancePath) + '/stats')
+  return axios.get<GlobalStats>(buildApiUrl(baseInstancePath) + '/stats')
               .then(res => res.data)
 }
 

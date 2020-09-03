@@ -88,7 +88,10 @@ export class HistoryModel extends Model<HistoryModel> {
       'SUM(("history".stats->>\'totalLocalVideos\')::integer) as "totalVideos", ' +
       'SUM(("history".stats->>\'totalLocalVideoComments\')::integer) as "totalVideoComments", ' +
       'SUM(("history".stats->>\'totalLocalVideoViews\')::integer) as "totalVideoViews", ' +
-      'SUM(("history".stats->>\'totalLocalVideoFilesSize\')::bigint) as "totalVideoFilesSize" ' +
+      'SUM(("history".stats->>\'totalLocalVideoFilesSize\')::bigint) as "totalVideoFilesSize", ' +
+      'SUM(("history".stats->>\'totalDailyActiveUsers\')::integer) as "totalDailyActiveUsers", ' +
+      'SUM(("history".stats->>\'totalWeeklyActiveUsers\')::integer) as "totalWeeklyActiveUsers", ' +
+      'SUM(("history".stats->>\'totalMonthlyActiveUsers\')::integer) as "totalMonthlyActiveUsers" ' +
       'FROM "history" ' +
       'INNER JOIN "instance" ON "history"."instanceId" = "instance"."id" ' +
       'WHERE instance.blacklisted IS FALSE ' +
@@ -102,6 +105,9 @@ export class HistoryModel extends Model<HistoryModel> {
                           stats: {
                             totalInstances: res.totalInstances,
                             totalUsers: res.totalUsers,
+                            totalDailyActiveUsers: res.totalDailyActiveUsers,
+                            totalWeeklyActiveUsers: res.totalWeeklyActiveUsers,
+                            totalMonthlyActiveUsers: res.totalMonthlyActiveUsers,
                             totalVideos: res.totalVideos,
                             totalVideoComments: res.totalVideoComments,
                             totalVideoViews: res.totalVideoViews,
