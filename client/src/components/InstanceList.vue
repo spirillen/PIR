@@ -1,13 +1,7 @@
 <template>
   <div>
 
-    <div class="top-text">
-      This list is an unmoderated index of public PeerTube instances so it may contain sensitive content.
-
-      PeerTube contributors and Framasoft decline any responsibility for what's listed and linked below.
-
-      However, Framasoft may exclude some entries that are not PeerTube instances, or instances that fake some video metadata (so we can have reliable stats).
-    </div>
+    <div class="top-text" v-html="topTextHtml"></div>
 
     <vue-good-table
       mode="remote"
@@ -116,6 +110,7 @@
   import { Vue, Component } from 'vue-property-decorator'
 
   import { Instance } from '../../../shared/models/instance.model'
+  import { getConfig } from '../shared/config'
   import { listInstances } from '../shared/instance-http'
   import faSmile from '@fortawesome/fontawesome-free-solid/faSmile'
   import faMeh from '@fortawesome/fontawesome-free-solid/faMeh'
@@ -210,12 +205,17 @@
 
     onSearch = debounce(this.onSearchImpl.bind(this), 500)
 
+    topTextHtml = ''
+
     private search = ''
     private sort = '-createdAt'
     private currentPage = 1
 
     async mounted () {
       this.loadData()
+
+      const config = await getConfig()
+      this.topTextHtml = config.instanceClientWarning
     }
 
     getUrl (host: string) {

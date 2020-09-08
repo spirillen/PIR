@@ -15,3 +15,7 @@ database:
 
 log:
   level: 'debug' # debug/info/warning/error
+
+instance:
+  client-warning: >
+    This is a warning

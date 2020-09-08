@@ -22,6 +22,9 @@ const CONFIG = {
   },
   LOG: {
     LEVEL: config.get<string>('log.level')
+  },
+  INSTANCE: {
+    CLIENT_WARNING: config.get<string>('instance.client-warning')
   }
 }
 CONFIG.WEBSERVER.URL = CONFIG.WEBSERVER.SCHEME + '://' + CONFIG.WEBSERVER.HOSTNAME + ':' + CONFIG.WEBSERVER.PORT
