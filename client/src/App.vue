@@ -24,7 +24,7 @@
               Stats
             </b-nav-item>
 
-            <b-nav-item href="https://contact.framasoft.org" target="_blank">
+            <b-nav-item href="mailto:rt+abuse-peertube@framasoft.org" target="_blank">
               Report an instance
             </b-nav-item>
           </b-navbar-nav>
