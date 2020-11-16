@@ -14,7 +14,7 @@ const instancesListValidator = [
   query('minUserQuota').optional().isInt().toInt().withMessage('Should have a valid min user quota'),
 
   (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    logger.debug('Checking instances list parameters', { parameters: req.query })
+    logger.debug({ parameters: req.query }, 'Checking instances list parameters')
 
     if (areValidationErrors(req, res)) return
     return next()
@@ -25,7 +25,7 @@ const instanceHostsValidator = [
   query('since').optional().isISO8601().withMessage('Should have a valid since filter'),
 
   (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    logger.debug('Checking instance hosts list parameters', { parameters: req.query })
+    logger.debug({ parameters: req.query }, 'Checking instance hosts list parameters')
 
     if (areValidationErrors(req, res)) return
     return next()
@@ -37,7 +37,7 @@ const instancesAddValidator = [
   .custom(isHostValid).withMessage('Should have a valid host'),
 
   async (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    logger.debug('Checking instances add parameters', { parameters: req.body })
+    logger.debug({ parameters: req.body }, 'Checking instances add parameters')
 
     if (areValidationErrors(req, res)) return
 
@@ -62,7 +62,7 @@ const instanceGetValidator = [
   param('host').custom(isHostValid).withMessage('Should have a valid host'),
 
   async (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    logger.debug('Checking instance get parameters', { parameters: req.params })
+    logger.debug({ parameters: req.params }, 'Checking instance get parameters')
 
     if (areValidationErrors(req, res)) return
 

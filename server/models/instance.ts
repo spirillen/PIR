@@ -178,13 +178,13 @@ export class InstanceModel extends Model<InstanceModel> {
 
     if (goodInstances.length !== 0) {
       await InstanceModel.incrementScores(goodInstances, INSTANCE_SCORE.BONUS)
-        .catch(err => logger.error('Cannot increment scores of good instances.', err))
+        .catch(err => logger.error({ err }, 'Cannot increment scores of good instances.'))
     }
 
     if (badInstances.length !== 0) {
       await InstanceModel.incrementScores(badInstances, INSTANCE_SCORE.PENALTY)
         .then(() => InstanceModel.removeBadInstances())
-        .catch(err => logger.error('Cannot decrement scores of bad instances.', err))
+        .catch(err => logger.error({ err }, 'Cannot decrement scores of bad instances.'))
     }
   }
 

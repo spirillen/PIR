@@ -47,7 +47,7 @@ export class RequestsScheduler {
         logger.info(`Updated ${instance.host} instance.`)
       } catch (err) {
         badInstances.push(instance.id)
-        logger.warn(`Cannot update ${instance.host} instance.`, err)
+        logger.warn({ err }, `Cannot update ${instance.host} instance.`)
       }
     }, { concurrency: CONCURRENCY_REQUESTS })
 

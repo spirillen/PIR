@@ -6,7 +6,7 @@ function areValidationErrors (req: express.Request, res: express.Response) {
   const errors = validationResult(req)
 
   if (!errors.isEmpty()) {
-    logger.warn('Incorrect request parameters', { path: req.originalUrl, err: errors.mapped() })
+    logger.warn({ path: req.originalUrl, err: errors.mapped() }, 'Incorrect request parameters')
     res.status(400).json({ errors: errors.mapped() })
 
     return true
@@ -20,7 +20,7 @@ function checkSort (sortableColumns: string[]) {
     query('sort').optional().isIn(sortableColumns).withMessage('Should have correct sortable column'),
 
     (req: express.Request, res: express.Response, next: express.NextFunction) => {
-      logger.debug('Checking sort parameters', { parameters: req.query })
+      logger.debug({ parameters: req.query }, 'Checking sort parameters')
 
       if (areValidationErrors(req, res)) return
 

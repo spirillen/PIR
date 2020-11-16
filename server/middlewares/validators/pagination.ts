@@ -8,7 +8,7 @@ const paginationValidator = [
   query('count').optional().isInt({ min: 0 }).withMessage('Should have a number count'),
 
   (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    logger.debug('Checking pagination parameters', { parameters: req.query })
+    logger.debug({ parameters: req.query }, 'Checking pagination parameters')
 
     if (areValidationErrors(req, res)) return
 

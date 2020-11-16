@@ -16,7 +16,7 @@ function retryTransactionWrapper <T> (
   })
   .catch(err => {
     console.error(err)
-    logger.error(options.errorMessage, err)
+    logger.error({ err }, options.errorMessage)
     throw err
   })
 }
@@ -28,7 +28,7 @@ function transactionRetryer <T> (func: (err: any, data: T) => any) {
 
       errorFilter: err => {
         const willRetry = (err.name === 'SequelizeDatabaseError')
-        logger.debug('Maybe retrying the transaction function.', { willRetry })
+        logger.debug({ willRetry }, 'Maybe retrying the transaction function.')
         return willRetry
       }
     }, func, (err, data) => err ? rej(err) : res(data))
