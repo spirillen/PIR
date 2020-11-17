@@ -1,32 +1,32 @@
 <template>
   <div>
-    <div v-if="stats">
-      <div class="block col-md-2 offset-1">
+    <div v-if="stats" class="dashboard">
+      <div class="block">
         <span class="value">{{ stats.totalInstances | formatNumber }}</span>
         <span class="label">Instances</span>
       </div>
 
-      <div class="block col-md-2 offset-2">
+      <div class="block">
         <span class="value">{{ stats.totalUsers | formatNumber }}</span>
         <span class="label">Users</span>
       </div>
 
-      <div class="block col-md-2 offset-2">
+      <div class="block">
         <span class="value">{{ stats.totalVideoComments | formatNumber }}</span>
         <span class="label">Comments</span>
       </div>
 
-      <div class="block col-md-2 offset-1">
+      <div class="block">
         <span class="value">{{ stats.totalVideos | formatNumber }}</span>
         <span class="label">Videos</span>
       </div>
 
-      <div class="block col-md-2 offset-2">
+      <div class="block">
         <span class="value">{{ stats.totalVideoViews | formatNumber }}</span>
         <span class="label">Views</span>
       </div>
 
-      <div class="block col-md-2 offset-2">
+      <div class="block">
         <span class="value">{{ stats.totalVideoFilesSize | formatBytes }}</span>
         <span class="label">Of video files</span>
       </div>
@@ -38,13 +38,21 @@
 
 <style lang="scss">
 
+  .dashboard {
+    display: grid;
+    grid-gap: 3vw;
+    grid-template-columns: repeat( auto-fit, minmax(200px, 1fr) );
+
+    @media screen and (min-width: 600px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
   .block {
     display: inline-block;
     border-radius: 3px;
     background-color: #488bf7;
     color: #fff;
-    margin-top: 15px;
-    margin-bottom: 15px;
     padding-top: 30px;
     padding-bottom: 30px;
 
