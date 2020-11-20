@@ -66,11 +66,9 @@ async function fetchInstanceStats (host: string) {
 }
 
 async function getConfigAndStatsAndAboutInstance (host: string) {
-  const [ config, about, { stats, connectivityStats } ] = await Promise.all([
-    fetchInstanceConfig(host),
-    fetchInstanceAbout(host),
-    fetchInstanceStats(host)
-  ])
+  const config = await fetchInstanceConfig(host)
+  const about = await fetchInstanceAbout(host)
+  const { stats, connectivityStats } = await fetchInstanceStats(host)
 
   if (!config || !stats || config.serverVersion === undefined || stats.totalVideos === undefined) {
     throw new Error('Invalid remote host. Are you sure this is a PeerTube instance?')
