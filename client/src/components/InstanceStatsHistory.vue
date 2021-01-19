@@ -48,8 +48,6 @@
       const history = await getGlobalStatsHistory()
       const data = history.data.reverse()
 
-      console.log(this.chartBuilder([ 'Users', 'Active users' ], data, [ 'totalUsers', 'totalMonthlyActiveUsers' ]))
-
       this.charts = [
         this.chartBuilder([ 'Instances' ], data, [ 'totalInstances' ]),
         this.chartBuilder([ 'Videos' ], data, [ 'totalVideos' ]),

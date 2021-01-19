@@ -189,7 +189,7 @@ export class InstanceModel extends Model<InstanceModel> {
   }
 
   static async getStats () {
-    const query = 'SELECT ' +
+    const queryStats = 'SELECT ' +
       'COUNT(*) as "totalInstances", ' +
       'SUM((stats->>\'totalUsers\')::integer) as "totalUsers", ' +
       'SUM((stats->>\'totalLocalVideos\')::integer) as "totalVideos", ' +
@@ -202,19 +202,35 @@ export class InstanceModel extends Model<InstanceModel> {
       'FROM "instance" ' +
       'WHERE blacklisted IS FALSE'
 
-    return InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT })
-      .then(([ res ]) => res)
-      .then((res: any) => ({
-        totalInstances: res.totalInstances,
-        totalUsers: res.totalUsers,
-        totalDailyActiveUsers: res.totalDailyActiveUsers,
-        totalWeeklyActiveUsers: res.totalWeeklyActiveUsers,
-        totalMonthlyActiveUsers: res.totalMonthlyActiveUsers,
-        totalVideos: res.totalVideos,
-        totalVideoComments: res.totalVideoComments,
-        totalVideoViews: res.totalVideoViews,
-        totalVideoFilesSize: res.totalVideoFilesSize
+    const queryVersions = 'SELECT ' +
+      '(config->>\'serverVersion\') as "serverVersion", ' +
+      'COUNT(*) as "total" ' +
+      'FROM "instance" ' +
+      'WHERE blacklisted IS FALSE ' +
+      'GROUP BY (config->>\'serverVersion\')'
+
+    const promises = [ queryStats, queryVersions ]
+      .map(query => InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT }))
+
+    const [ resStats, resVersions ] = await Promise.all(promises)
+
+    const firstResStats = resStats[0] as any
+
+    return {
+      totalInstances: firstResStats.totalInstances,
+      totalUsers: firstResStats.totalUsers,
+      totalDailyActiveUsers: firstResStats.totalDailyActiveUsers,
+      totalWeeklyActiveUsers: firstResStats.totalWeeklyActiveUsers,
+      totalMonthlyActiveUsers: firstResStats.totalMonthlyActiveUsers,
+      totalVideos: firstResStats.totalVideos,
+      totalVideoComments: firstResStats.totalVideoComments,
+      totalVideoViews: firstResStats.totalVideoViews,
+      totalVideoFilesSize: firstResStats.totalVideoFilesSize,
+      instanceVersions: resVersions.map((v: any) => ({
+        serverVersion: v.serverVersion,
+        total: v.total
       }))
+    }
   }
 
   private static buildWhereFilters (options: InstanceFilters) {

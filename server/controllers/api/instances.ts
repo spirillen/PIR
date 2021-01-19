@@ -92,7 +92,7 @@ async function createInstanceRetryWrapper (req: express.Request, res: express.Re
               .json({
                 error: err.message
               })
-              .end()
+
   }
 
   const options = {
@@ -106,7 +106,7 @@ async function createInstanceRetryWrapper (req: express.Request, res: express.Re
       id: instance.id,
       host: instance.host
     }
-  }).end()
+  })
 }
 
 async function createInstance (options: {
@@ -150,7 +150,6 @@ async function listInstances (req: express.Request, res: express.Response) {
   return res.json(getFormattedObjects(resultList.data, resultList.total))
 }
 
-
 async function listInstanceHosts (req: express.Request, res: express.Response) {
   const options = {
     start: req.query.start,
@@ -177,7 +176,7 @@ async function listInstanceHosts (req: express.Request, res: express.Response) {
 async function getGlobalStats (req: express.Request, res: express.Response) {
   const data: GlobalStats = await InstanceModel.getStats()
 
-  return res.json(data).end()
+  return res.json(data)
 }
 
 async function getInstanceStatsHistory (req: express.Request, res: express.Response) {
@@ -189,7 +188,7 @@ async function getInstanceStatsHistory (req: express.Request, res: express.Respo
     data: rows.map(d => d.toFormattedJSON())
   }
 
-  return res.json(result).end()
+  return res.json(result)
 }
 
 async function getGlobalStatsHistory (req: express.Request, res: express.Response) {
@@ -199,5 +198,5 @@ async function getGlobalStatsHistory (req: express.Request, res: express.Respons
     data: rows
   }
 
-  return res.json(result).end()
+  return res.json(result)
 }
