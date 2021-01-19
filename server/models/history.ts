@@ -1,9 +1,8 @@
+import { Order, QueryTypes } from 'sequelize'
 import { AllowNull, BelongsTo, Column, CreatedAt, DataType, ForeignKey, Model, Table, UpdatedAt } from 'sequelize-typescript'
 import { ServerStats } from '../../PeerTube/shared/models/server/server-stats.model'
-import { InstanceModel } from './instance'
-import * as Sequelize from 'sequelize'
-import { Order } from 'sequelize'
 import { MAX_HISTORY_SIZE } from '../initializers/constants'
+import { InstanceModel } from './instance'
 
 @Table({
   tableName: 'history',
@@ -16,7 +15,7 @@ import { MAX_HISTORY_SIZE } from '../initializers/constants'
     }
   ]
 })
-export class HistoryModel extends Model<HistoryModel> {
+export class HistoryModel extends Model {
 
   @AllowNull(false)
   @Column(DataType.JSONB)
@@ -46,7 +45,7 @@ export class HistoryModel extends Model<HistoryModel> {
 
     const query = 'SELECT 1 FROM "history" WHERE "instanceId" = $instanceId AND DATE("createdAt") = CURRENT_DATE LIMIT 1'
     const options = {
-      type: Sequelize.QueryTypes.SELECT,
+      type: QueryTypes.SELECT,
       bind: { instanceId },
       raw: true
     }
@@ -99,7 +98,7 @@ export class HistoryModel extends Model<HistoryModel> {
       'ORDER BY DATE("history"."createdAt") DESC ' +
       'LIMIT ' + MAX_HISTORY_SIZE
 
-    return InstanceModel.sequelize.query(query, { type: Sequelize.QueryTypes.SELECT })
+    return InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT })
                         .then((results: any[]) => results.map(res => ({
                           date: res.date,
                           stats: {

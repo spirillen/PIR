@@ -1,29 +1,32 @@
 import * as geolite2 from 'geolite2-redist'
-import * as maxmind from 'maxmind'
+import maxmind, { CountryResponse, Reader } from 'maxmind'
+import { logger } from '../helpers/logger'
 
-const bluebird = require('bluebird')
-const openDb = bluebird.promisify(maxmind.open)
+let _countryLookup: Promise<Reader<CountryResponse>> = undefined
 
-let _countryLookup = undefined
+function getLookup () {
+  if (_countryLookup) return _countryLookup
 
-const initGeoip = () => {
-  _countryLookup = openDb(geolite2.paths['GeoLite2-Country'], {
-    cache: {
-      max: 500 // Max items in cache, by default it's 6000
-    }
-  })
-}
-
-const countryLookup = (ip): Promise<maxmind.CountryResponse> => {
-  if (_countryLookup === undefined) initGeoip()
+  _countryLookup = geolite2.downloadDbs()
+    .then(() => {
+      return geolite2.open('GeoLite2-Country', path => {
+        return maxmind.open(path)
+      })
+    })
 
   return _countryLookup
-    .then(db => db.get(ip),
-          err => console.error('Unable to open Database: ', err))
-    .catch(err => console.error('Unable to check country: ', err))
+}
+
+async function countryLookup (ip: string): Promise<CountryResponse> {
+  const lookup = await getLookup()
+
+  try {
+    return lookup.get(ip)
+  } catch (err) {
+    logger.error({ err }, 'Cannot lookup ip.')
+  }
 }
 
 export {
-  initGeoip,
   countryLookup
 }

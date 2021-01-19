@@ -12,7 +12,6 @@ import { apiRouter } from './server/controllers/api'
 import { feedsRouter } from './server/controllers/feeds'
 import { logger } from './server/helpers/logger'
 import { API_VERSION, CONFIG } from './server/initializers/constants'
-import { initGeoip } from './server/initializers/geoip'
 // Initialize database and models
 import { initDatabaseModels, sequelizeTypescript } from './server/initializers/database'
 import { RequestsScheduler } from './server/lib/requests-scheduler'
@@ -81,7 +80,6 @@ function onDatabaseInitDone () {
       app.listen(port, () => {
         logger.info('Server listening on port %d', port)
 
-        initGeoip()
         RequestsScheduler.Instance.enable()
       })
     })

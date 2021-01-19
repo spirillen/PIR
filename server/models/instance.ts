@@ -21,7 +21,7 @@ import { getSort, throwIfNotValid } from './utils'
     }
   ]
 })
-export class InstanceModel extends Model<InstanceModel> {
+export class InstanceModel extends Model {
 
   @AllowNull(false)
   @Is('Host', value => throwIfNotValid(value, isHostValid, 'valid host'))
@@ -239,7 +239,6 @@ export class InstanceModel extends Model<InstanceModel> {
         blacklisted: false
       }
     ]
-
 
     if (options.healthy !== undefined) {
       const symbol = options.healthy === 'true' ? Op.gte : Op.lt
