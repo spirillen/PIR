@@ -209,10 +209,22 @@ export class InstanceModel extends Model {
       'WHERE blacklisted IS FALSE ' +
       'GROUP BY (config->>\'serverVersion\')'
 
-    const promises = [ queryStats, queryVersions ]
+    const queryPlugins = 'WITH "pluginConfig" AS ' +
+      '(SELECT jsonb_array_elements(config->\'plugin\'->\'registered\') AS "json" FROM instance) ' +
+      'SELECT COUNT(*) AS "total", "json"->\'name\' AS "name" ' +
+      'FROM "pluginConfig" ' +
+      'GROUP BY "name"'
+
+    const queryThemes = 'WITH "themeConfig" AS ' +
+      '(SELECT jsonb_array_elements(config->\'theme\'->\'registered\') AS "json" FROM instance) ' +
+      'SELECT COUNT(*) AS "total", "json"->\'name\' AS "name" ' +
+      'FROM "themeConfig" ' +
+      'GROUP BY "name"'
+
+    const promises = [ queryStats, queryVersions, queryPlugins, queryThemes ]
       .map(query => InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT }))
 
-    const [ resStats, resVersions ] = await Promise.all(promises)
+    const [ resStats, resVersions, resPlugins, resThemes ] = await Promise.all(promises)
 
     const firstResStats = resStats[0] as any
 
@@ -226,9 +238,20 @@ export class InstanceModel extends Model {
       totalVideoComments: firstResStats.totalVideoComments,
       totalVideoViews: firstResStats.totalVideoViews,
       totalVideoFilesSize: firstResStats.totalVideoFilesSize,
+
       instanceVersions: resVersions.map((v: any) => ({
         serverVersion: v.serverVersion,
         total: v.total
+      })),
+
+      registeredPlugins: resPlugins.map((p: any) => ({
+        name: p.name,
+        total: p.total
+      })),
+
+      registeredThemes: resThemes.map((t: any) => ({
+        name: t.name,
+        total: t.total
       }))
     }
   }
