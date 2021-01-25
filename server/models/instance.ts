@@ -221,10 +221,15 @@ export class InstanceModel extends Model {
       'FROM "themeConfig" ' +
       'GROUP BY "name"'
 
-    const promises = [ queryStats, queryVersions, queryPlugins, queryThemes ]
+    const queryCountries = 'SELECT COUNT(*) as "total", "connectivityStats"->\'country\' AS "country" ' +
+      'FROM "instance" ' +
+      'WHERE "connectivityStats"->\'country\' IS NOT NULL ' +
+      'GROUP BY "country"'
+
+    const promises = [ queryStats, queryVersions, queryPlugins, queryThemes, queryCountries ]
       .map(query => InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT }))
 
-    const [ resStats, resVersions, resPlugins, resThemes ] = await Promise.all(promises)
+    const [ resStats, resVersions, resPlugins, resThemes, resCountries ] = await Promise.all(promises)
 
     const firstResStats = resStats[0] as any
 
@@ -252,6 +257,11 @@ export class InstanceModel extends Model {
       registeredThemes: resThemes.map((t: any) => ({
         name: t.name,
         total: t.total
+      })),
+
+      instanceCountries: resCountries.map((c: any) => ({
+        countryCode: c.country,
+        total: c.total
       }))
     }
   }
