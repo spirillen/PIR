@@ -401,7 +401,7 @@ export class InstanceModel extends Model {
       totalInstanceFollowers: literal(`stats->'totalInstanceFollowers'`),
       totalInstanceFollowing: literal(`stats->'totalInstanceFollowing'`),
       signupAllowed: literal(`config->'signup'->'allowed'`),
-      liveEnabled: literal(`config->'live'->'enabled'`),
+      liveEnabled: literal(`COALESCE(config->'live'->'enabled', 'false')`),
       name: literal(`config->'instance'->'name'`),
       version: literal(`config->'serverVersion'`),
       health: 'score',
