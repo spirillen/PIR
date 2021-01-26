@@ -426,7 +426,9 @@ export class InstanceModel extends Model {
       signupAllowed: this.config.signup.allowed,
       userVideoQuota,
 
-      liveEnabled: this.config.live.enabled,
+      liveEnabled: this.config.live
+        ? this.config.live.enabled
+        : false,
 
       categories: this.categories,
       languages: this.languages,
