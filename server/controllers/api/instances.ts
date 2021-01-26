@@ -142,6 +142,7 @@ async function listInstances (req: express.Request, res: express.Response) {
     search: req.query.search,
     categoriesOr: req.query.categoriesOr,
     languagesOr: req.query.languagesOr,
+    liveEnabled: req.query.liveEnabled,
     minUserQuota: req.query.minUserQuota
   }
 
@@ -162,6 +163,7 @@ async function listInstanceHosts (req: express.Request, res: express.Response) {
     categoriesOr: req.query.categoriesOr,
     languagesOr: req.query.languagesOr,
     minUserQuota: req.query.minUserQuota,
+    liveEnabled: req.query.liveEnabled,
     since: req.query.since
   }
 

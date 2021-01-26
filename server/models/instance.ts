@@ -305,6 +305,16 @@ export class InstanceModel extends Model {
       })
     }
 
+    if (options.liveEnabled !== undefined) {
+      whereAnd.push({
+        config: {
+          live: {
+            enabled: options.liveEnabled === 'true'
+          }
+        }
+      })
+    }
+
     if (options.search) {
       whereAnd.push({
         host: {
@@ -391,6 +401,7 @@ export class InstanceModel extends Model {
       totalInstanceFollowers: literal(`stats->'totalInstanceFollowers'`),
       totalInstanceFollowing: literal(`stats->'totalInstanceFollowing'`),
       signupAllowed: literal(`config->'signup'->'allowed'`),
+      liveEnabled: literal(`config->'live'->'enabled'`),
       name: literal(`config->'instance'->'name'`),
       version: literal(`config->'serverVersion'`),
       health: 'score',
@@ -414,6 +425,8 @@ export class InstanceModel extends Model {
       version: this.config.serverVersion,
       signupAllowed: this.config.signup.allowed,
       userVideoQuota,
+
+      liveEnabled: this.config.live.enabled,
 
       categories: this.categories,
       languages: this.languages,

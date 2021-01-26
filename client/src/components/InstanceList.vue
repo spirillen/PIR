@@ -35,6 +35,11 @@
           <span v-else>&#x274C;</span>
         </div>
 
+        <div class="text-center" v-else-if="props.column.field === 'liveEnabled'">
+          <span class="check-mark" v-if="props.row.liveEnabled">&#x2714;</span>
+          <span v-else>&#x274C;</span>
+        </div>
+
         <div class="text-center country-flag" v-else-if="props.column.field === 'country'" :title="props.row.country">
           <country-flag v-if="props.row.country" :country="props.row.country"/>
         </div>
@@ -80,6 +85,13 @@
 
   .name, .host, .version {
     padding-right: 5px !important;
+  }
+
+  .version {
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .icon-cell {
@@ -171,6 +183,12 @@
       {
         label: 'Signup',
         field: 'signupAllowed',
+        type: 'boolean',
+        sortable: true
+      },
+      {
+        label: 'Live',
+        field: 'liveEnabled',
         type: 'boolean',
         sortable: true
       },

@@ -42,6 +42,7 @@ const SORTABLE_COLUMNS = {
     'totalInstanceFollowers',
     'totalInstanceFollowing',
     'signupAllowed',
+    'liveEnabled',
     'version',
     'country'
   ],

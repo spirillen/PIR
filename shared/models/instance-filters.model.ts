@@ -11,4 +11,5 @@ export type InstanceFilters = {
   search?: string
   categoriesOr?: number[]
   languagesOr?: string[]
+  liveEnabled?: string
 }

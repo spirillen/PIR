@@ -11,6 +11,8 @@ export interface Instance extends InstanceStats {
   signupAllowed: boolean
   userVideoQuota: number
 
+  liveEnabled: boolean
+
   categories: number[]
   languages: string[]
 
