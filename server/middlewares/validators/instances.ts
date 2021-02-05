@@ -33,8 +33,7 @@ const instanceHostsValidator = [
 ]
 
 const instancesAddValidator = [
-  body('host')
-  .custom(isHostValid).withMessage('Should have a valid host'),
+  body('host').custom(isHostValid).withMessage('Should have a valid host'),
 
   async (req: express.Request, res: express.Response, next: express.NextFunction) => {
     logger.debug({ parameters: req.body }, 'Checking instances add parameters')
