@@ -61,6 +61,10 @@ export default {
 <style lang="scss">
   @import '../node_modules/bootstrap/scss/bootstrap';
 
+  body {
+    background-color: #f8f9fa;
+  }
+
   a {
     outline: 0;
     font-weight: 600;
@@ -76,5 +80,6 @@ export default {
     flex: 1;
     display: flex;
     flex-direction: column;
+    padding-bottom: 20px;
   }
 </style>

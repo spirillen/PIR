@@ -116,6 +116,11 @@
     font-size: 14px;
     margin-bottom: 20px;
   }
+
+  a,
+  a:hover {
+    color: #f2690d;
+  }
 </style>
 
 <script lang="ts">

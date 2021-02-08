@@ -66,10 +66,11 @@
   .block {
     display: inline-block;
     border-radius: 3px;
-    background-color: #488bf7;
-    color: #fff;
+    background-color: white;
+    color: gray;
     padding-top: 30px;
     padding-bottom: 30px;
+    box-shadow: 1px 1px 1em rgba(0, 0, 0, 0.04);
 
     .label, .value {
       display: block;
