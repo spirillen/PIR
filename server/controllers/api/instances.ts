@@ -23,6 +23,7 @@ import { InstanceStatsHistory } from '../../../shared/models/instance-stats-hist
 import { GlobalStats } from '../../../shared/models/global-stats.model'
 import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
 import { About } from '../../../PeerTube/shared/models/server'
+import { historyListValidator } from '../../middlewares/validators/history'
 
 const instancesRouter = express.Router()
 
@@ -55,6 +56,7 @@ instancesRouter.get('/stats',
 )
 
 instancesRouter.get('/stats-history',
+  historyListValidator,
   asyncMiddleware(getGlobalStatsHistory)
 )
 
@@ -194,7 +196,8 @@ async function getInstanceStatsHistory (req: express.Request, res: express.Respo
 }
 
 async function getGlobalStatsHistory (req: express.Request, res: express.Response) {
-  const rows = await HistoryModel.getGlobalStats()
+  const beforeDate = req.query.beforeDate
+  const rows = await HistoryModel.getGlobalStats(beforeDate)
 
   const result: GlobalStatsHistory = {
     data: rows
