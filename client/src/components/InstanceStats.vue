@@ -125,6 +125,7 @@
     },
     computed: {
       beforeDateDisplay: function () {
+        if (!this.beforeDate) return 'now'
         return dayjs(this.beforeDate).format('dddd, MMMM D YYYY')
       }
     }

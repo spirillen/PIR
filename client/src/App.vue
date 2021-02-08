@@ -63,9 +63,11 @@ export default {
 
   a {
     outline: 0;
+    font-weight: 600;
+    opacity: 0.7;
 
     &.router-link-active {
-      font-weight: 600;
+      opacity: 1;
     }
   }
 

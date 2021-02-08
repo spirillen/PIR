@@ -10,7 +10,7 @@
 
     <form @submit="onSubmit">
       <div class="form-group">
-        <label for="host">Host (without https://)</label>
+        <label for="host">Host (without <code>https://</code>)</label>
         <input v-model="host" class="form-control" type="text" name="host" id="host" />
       </div>
 
