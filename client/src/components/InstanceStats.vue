@@ -65,7 +65,7 @@
 
   .block {
     display: inline-block;
-    border-radius: 3px;
+    border-radius: 10px;
     background-color: white;
     color: gray;
     padding-top: 30px;
@@ -90,7 +90,7 @@
   }
 
   .instance-stats-history {
-    margin-top: 50px;
+    margin: 3rem 0;
   }
 
   .empty-state {
@@ -126,7 +126,6 @@
     },
     computed: {
       beforeDateDisplay: function () {
-        if (!this.beforeDate) return 'now'
         return dayjs(this.beforeDate).format('dddd, MMMM D YYYY')
       }
     }

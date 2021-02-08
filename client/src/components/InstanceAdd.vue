@@ -1,21 +1,46 @@
 <template>
   <div>
-    <div v-if="err" class="alert alert-danger">
-      {{ err }}
-    </div>
+    <div class="container flex">
+      <div class="row justify-content-center align-items-center">
+        <div class="col-12 col-sm-10 col-md-7">
+          <div v-if="err" class="alert alert-danger">
+            {{ err }}
+          </div>
 
-    <div v-if="messageSuccess" class="alert alert-success">
-      {{ messageSuccess }}
-    </div>
-
-    <form @submit="onSubmit">
-      <div class="form-group">
-        <label for="host">Host (without <code>https://</code>)</label>
-        <input v-model="host" class="form-control" type="text" name="host" id="host" />
+          <div v-if="messageSuccess" class="alert alert-success">
+            {{ messageSuccess }}
+          </div>
+        </div>
       </div>
 
-      <input :disabled="loading === true" class="btn btn-primary" type="submit" value="Add your instance" />
-    </form>
+      <div class="row justify-content-center align-items-center">
+
+        <div class="col-12 col-sm-10 col-md-7">
+          <div class="card">
+            <div class="card-header">Add your instance</div>
+            <div class="card-body">
+              <form @submit="onSubmit">
+                <div class="form-group">
+                  <label for="host">Host</label>
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">https://</span>
+                    </div>
+                    <input v-model="host" class="form-control" type="text" name="host" id="host" placeholder="domain.tld" />
+                  </div>
+                </div>
+
+                <div class="text-right">
+                  <input :disabled="loading === true" class="btn btn-primary" type="submit" value="Add instance" />
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
   </div>
 </template>
 

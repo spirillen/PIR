@@ -18,7 +18,7 @@
       @on-sort-change="onSortChange"
       @on-per-page-change="onPerPageChange"
 
-      styleClass="table table-bordered table-stripped"
+      styleClass="table table-stripped"
     >
       <div slot="emptystate">
         <span v-if="totalRecords === 0">No results.</span>
@@ -121,6 +121,21 @@
   a:hover {
     color: #f2690d;
   }
+
+  table th,
+  .vgt-global-search,
+  .vgt-wrap__footer {
+    border: none !important;
+    background: none !important;
+  }
+
+  .vgt-global-search__input {
+    padding: 0 !important;
+
+    .input__icon {
+      display: none;
+    }
+  }
 </style>
 
 <script lang="ts">
@@ -156,18 +171,6 @@
         tdClass: 'version'
       },
       {
-        label: 'Users',
-        field: 'totalUsers',
-        sortable: true,
-        type: 'number'
-      },
-      {
-        label: 'Local videos',
-        field: 'totalLocalVideos',
-        sortable: true,
-        type: 'number'
-      },
-      {
         label: 'Following',
         field: 'totalInstanceFollowing',
         sortable: true,
@@ -180,8 +183,20 @@
         type: 'number'
       },
       {
+        label: 'Local videos',
+        field: 'totalLocalVideos',
+        sortable: true,
+        type: 'number'
+      },
+      {
         label: 'Total videos',
         field: 'totalVideos',
+        sortable: true,
+        type: 'number'
+      },
+      {
+        label: 'Users',
+        field: 'totalUsers',
         sortable: true,
         type: 'number'
       },
