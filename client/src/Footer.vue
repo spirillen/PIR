@@ -25,7 +25,6 @@ module.exports = {
     height: 30px;
     line-height: 30px;
     background-color: #f5f5f5;
-    margin-top: 20px;
 
     font-size: 0.7em;
     text-align: center;

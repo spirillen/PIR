@@ -20,7 +20,7 @@
               Add your instance
             </b-nav-item>
 
-            <b-nav-item to="/instances/stats" exact>
+            <b-nav-item to="/instances/stats">
               Stats
             </b-nav-item>
 
@@ -71,5 +71,8 @@ export default {
 
   #main-container {
     margin-top: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
 </style>

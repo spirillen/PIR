@@ -45,7 +45,8 @@
     total!: number
 
     async mounted () {
-      const history = await getGlobalStatsHistory()
+      const beforeDate = this.$route?.query?.beforeDate as string
+      const history = await getGlobalStatsHistory({ beforeDate })
       const data = history.data.reverse()
 
       this.charts = [

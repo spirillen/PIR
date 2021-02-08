@@ -26,13 +26,17 @@ function addInstance (host: string) {
   return axios.post(buildApiUrl(baseInstancePath), { host })
 }
 
-function getInstanceStats () {
-  return axios.get<GlobalStats>(buildApiUrl(baseInstancePath) + '/stats')
+function getInstanceStats (params: { beforeDate?: string } = {}) {
+  const options = { params }
+
+  return axios.get<GlobalStats>(buildApiUrl(baseInstancePath) + '/stats', options)
               .then(res => res.data)
 }
 
-function getGlobalStatsHistory () {
-  return axios.get<GlobalStatsHistory>(buildApiUrl(baseInstancePath) + '/stats-history')
+function getGlobalStatsHistory (params: { beforeDate?: string } = {}) {
+  const options = { params }
+
+  return axios.get<GlobalStatsHistory>(buildApiUrl(baseInstancePath) + '/stats-history', options)
               .then(res => res.data)
 }
 
