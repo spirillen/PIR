@@ -36,7 +36,7 @@
       </div>
     </div>
     <div v-else class="empty-state">
-      <p>Sorry, we don't have anything about that timeframe!</p>
+      <p>Sorry, we don't have any data for {{ beforeDateDisplay }}</p>
     </div>
 
     <instance-stats-history v-if="stats" class="instance-stats-history"></instance-stats-history>
@@ -45,7 +45,8 @@
 
 <style lang="scss">
 
-  h1 {
+  h1,
+  p {
     color: rgba(0, 0, 0, 0.5);
     font-size: 18px;
     font-weight: 400;
