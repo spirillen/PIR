@@ -7,8 +7,8 @@
             {{ err }}
           </div>
 
-          <div v-if="messageSuccess" class="alert alert-success">
-            {{ messageSuccess }}
+          <div v-if="successForHost" class="alert alert-success">
+            <router-link :to="'/instances?search=' + successForHost">{{ successForHost }}</router-link> has been successfully added.
           </div>
         </div>
       </div>
@@ -63,7 +63,7 @@
   export default class InstanceAdd extends Vue {
     host = ''
     err = ''
-    messageSuccess = ''
+    successForHost = ''
     loading = false
 
     checkOwner = false
@@ -79,12 +79,12 @@
 
       this.loading = true
       this.err = ''
-      this.messageSuccess = ''
+      this.successForHost = ''
 
       addInstance(this.host)
         .then(() => {
           this.loading = false
-          this.messageSuccess = `${this.host} has been successfully added.`
+          this.successForHost = this.host
           this.host = ''
         })
         .catch(err => {

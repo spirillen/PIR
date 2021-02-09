@@ -1,6 +1,6 @@
 <template>
   <div class="row">
-    <div class="chart col-md-6" v-for="chart in charts">
+    <div class="chart col-md-6" v-for="chart in charts" :key="chart.id">
       <la-cartesian autoresize :bound="[0]" :data="chart.data">
         <defs>
           <linearGradient id="orange-fill" x1="0" y1="0" x2="0" y2="1">
@@ -79,7 +79,7 @@
         this.chartBuilder([ 'Users', 'Active users' ], data, [ 'totalUsers', 'totalMonthlyActiveUsers' ]),
         this.chartBuilder([ 'Comments' ], data, [ 'totalVideoComments' ]),
 
-        this.chartBuilder([ 'File sizes' ], data, [ 'totalVideoFilesSize' ]),
+        this.chartBuilder([ 'Files Size' ], data, [ 'totalVideoFilesSize' ]),
         this.chartBuilder([ 'Views' ], data, [ 'totalVideoViews' ])
       ]
 
