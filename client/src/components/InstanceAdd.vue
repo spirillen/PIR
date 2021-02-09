@@ -21,8 +21,7 @@
               <h5 class="card-title">Add your instance</h5>
               <form @submit="onSubmit">
 
-                <div class="form-group">
-                  <label for="host">Host</label>
+                <div class="form-group mt-4">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">https://</span>
