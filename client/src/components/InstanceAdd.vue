@@ -30,7 +30,6 @@
                   </div>
                 </div>
 
-
                 <div class="text-right">
                   <input :disabled="loading === true" class="btn btn-primary" type="submit" value="Add instance" />
                 </div>

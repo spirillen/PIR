@@ -25,7 +25,7 @@
             </b-nav-item>
 
             <b-nav-item href="mailto:rt+abuse-peertube@framasoft.org" target="_blank">
-              Report
+              Report an instance
             </b-nav-item>
           </b-navbar-nav>
         </b-collapse>
