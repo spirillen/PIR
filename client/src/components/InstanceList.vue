@@ -3,6 +3,25 @@
 
     <div class="top-text" v-html="topTextHtml"></div>
 
+    <div class="row">
+      <div class="col-12 mb-2">
+        <input v-model="searchTerm" type="text" class="form-control form-control-sm" placeholder="Search among instances">
+      </div>
+
+      <!-- TODO: implement
+      <div class="col-12 col-sm-3 mb-2">
+        <select class="form-control form-control-sm">
+          <option>Category</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-2 mb-2">
+        <select class="form-control form-control-sm">
+          <option>Language</option>
+        </select>
+      </div>
+      -->
+    </div>
+
     <vue-good-table
       mode="remote"
       :columns="columns"
@@ -11,7 +30,10 @@
       :totalRows="totalRecords"
 
       :pagination-options="paginationOptions"
-      :search-options="searchOptions"
+      :search-options="{
+        enabled: true,
+        externalQuery: searchTerm
+      }"
 
       @on-search="onSearch"
       @on-page-change="onPageChange"
@@ -123,18 +145,9 @@
   }
 
   table th,
-  .vgt-global-search,
   .vgt-wrap__footer {
     border: none !important;
     background: none !important;
-  }
-
-  .vgt-global-search__input {
-    padding: 0 !important;
-
-    .input__icon {
-      display: none;
-    }
   }
 </style>
 
@@ -231,10 +244,8 @@
 
     perPage = 10
 
-    searchOptions = {
-      enabled: true,
-      placeholder: 'Search among instances'
-    }
+    searchTerm = ''
+    category: string
 
     paginationOptions = {
       enabled: true,

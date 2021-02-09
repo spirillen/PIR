@@ -17,9 +17,10 @@
 
         <div class="col-12 col-sm-10 col-md-7">
           <div class="card">
-            <div class="card-header">Add your instance</div>
             <div class="card-body">
+              <h5 class="card-title">Add your instance</h5>
               <form @submit="onSubmit">
+
                 <div class="form-group">
                   <label for="host">Host</label>
                   <div class="input-group">
@@ -30,8 +31,18 @@
                   </div>
                 </div>
 
+                <div class="form-check">
+                  <input v-model="checkOwner" class="form-check-input" type="checkbox" value="" id="checkOwner">
+                  <label class="form-check-label" for="checkOwner">I am the instance owner or have their authorization</label>
+                </div>
+
+                <div class="form-check">
+                  <input v-model="checkTos" class="form-check-input" type="checkbox" value="" id="checkTos">
+                  <label class="form-check-label" for="checkTos">I certify the instance conforms to the <abbr title="Terms Of Service">ToS</abbr></label>
+                </div>
+
                 <div class="text-right">
-                  <input :disabled="loading === true" class="btn btn-primary" type="submit" value="Add instance" />
+                  <input :disabled="!isFormValid() || loading === true" class="btn btn-primary" type="submit" value="Add instance" />
                 </div>
               </form>
             </div>
@@ -55,6 +66,14 @@
     err = ''
     messageSuccess = ''
     loading = false
+
+    checkOwner = false
+    checkTos = false
+
+    isFormValid () {
+      if (this.checkOwner && this.checkTos && this.host) return true
+      return false
+    }
 
     onSubmit (event: Event) {
       event.preventDefault()

@@ -7,7 +7,15 @@ import { buildApiUrl } from './utils'
 
 const baseInstancePath = '/api/v1/instances'
 
-function listInstances (params: { page: number, perPage: number, sort: string, search?: string }) {
+function listInstances (params: {
+  page: number
+  perPage: number
+  sort: string
+  search?: string
+  categoriesOr?: string[]
+  languagesOr?: string[]
+}) {
+  const { search, categoriesOr, languagesOr } = params
   const options = {
     params: {
       start: (params.page - 1) * params.perPage,
@@ -16,7 +24,9 @@ function listInstances (params: { page: number, perPage: number, sort: string, s
     }
   }
 
-  if (params.search) Object.assign(options.params, { search: params.search })
+  if (search) Object.assign(options.params, { search })
+  if (categoriesOr) Object.assign(options.params, { categoriesOr })
+  if (languagesOr) Object.assign(options.params, { languagesOr })
 
   return axios.get<ResultList<Instance>>(buildApiUrl(baseInstancePath), options)
     .then(res => res.data)
