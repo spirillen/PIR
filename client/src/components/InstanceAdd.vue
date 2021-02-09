@@ -30,18 +30,9 @@
                   </div>
                 </div>
 
-                <div class="form-check">
-                  <input v-model="checkOwner" class="form-check-input" type="checkbox" value="" id="checkOwner">
-                  <label class="form-check-label" for="checkOwner">I am the instance owner or have their authorization</label>
-                </div>
-
-                <div class="form-check">
-                  <input v-model="checkTos" class="form-check-input" type="checkbox" value="" id="checkTos">
-                  <label class="form-check-label" for="checkTos">I certify the instance conforms to the <abbr title="Terms Of Service">ToS</abbr></label>
-                </div>
 
                 <div class="text-right">
-                  <input :disabled="!isFormValid() || loading === true" class="btn btn-primary" type="submit" value="Add instance" />
+                  <input :disabled="loading === true" class="btn btn-primary" type="submit" value="Add instance" />
                 </div>
               </form>
             </div>
@@ -65,14 +56,6 @@
     err = ''
     successForHost = ''
     loading = false
-
-    checkOwner = false
-    checkTos = false
-
-    isFormValid () {
-      if (this.checkOwner && this.checkTos && this.host) return true
-      return false
-    }
 
     onSubmit (event: Event) {
       event.preventDefault()

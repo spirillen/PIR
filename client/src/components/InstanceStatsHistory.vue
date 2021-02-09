@@ -2,27 +2,9 @@
   <div class="row">
     <div class="chart col-md-6" v-for="chart in charts" :key="chart.id">
       <la-cartesian autoresize :bound="[0]" :data="chart.data">
-        <defs>
-          <linearGradient id="orange-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop stop-color="#f2690d" offset="0%" stop-opacity="0.4"></stop>
-            <stop stop-color="#f2690d" offset="20%" stop-opacity="0.2"></stop>
-            <stop stop-color="#f2690d" offset="100%" stop-opacity="0"></stop>
-          </linearGradient>
-          <linearGradient id="green-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop stop-color="#83d7db" offset="0%" stop-opacity="0.4"></stop>
-            <stop stop-color="#83d7db" offset="20%" stop-opacity="0.2"></stop>
-            <stop stop-color="#83d7db" offset="100%" stop-opacity="0"></stop>
-          </linearGradient>
-          <linearGradient id="blue-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop stop-color="#6bc3e7" offset="0%" stop-opacity="0.4"></stop>
-            <stop stop-color="#6bc3e7" offset="20%" stop-opacity="0.2"></stop>
-            <stop stop-color="#6bc3e7" offset="100%" stop-opacity="0"></stop>
-          </linearGradient>
-        </defs>
-
-        <la-area color="#f2690d" fill-color="url(#orange-fill)" animated curve prop="value1" :label="chart.label1"></la-area>
-        <la-area v-if="chart.label2" color="#83d7db" fill-color="url(#green-fill)" animated curve prop="value2" :label="chart.label2"></la-area>
-        <la-area v-if="chart.label3" color="#6bc3e7" fill-color="url(#blue-fill)" animated curve prop="value3" :label="chart.label3"></la-area>
+        <la-area color="#f2690d" dot curve prop="value1" :label="chart.label1"></la-area>
+        <la-area v-if="chart.label2" color="#83d7db" dot curve prop="value2" :label="chart.label2"></la-area>
+        <la-area v-if="chart.label3" color="#6bc3e7" dot curve prop="value3" :label="chart.label3"></la-area>
 
         <la-x-axis v-bind:fontSize="11" prop="date" :interval="interval"></la-x-axis>
         <la-y-axis v-bind:fontSize="11" :format="formatNumber" :interval="interval"></la-y-axis>

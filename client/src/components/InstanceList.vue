@@ -176,7 +176,7 @@
         tdClass: 'name'
       },
       {
-        label: 'Url',
+        label: 'URL',
         field: 'host',
         sortable: true,
         tdClass: 'host'
