@@ -24,14 +24,18 @@ module.exports = {
     width: 100%;
     height: 30px;
     line-height: 30px;
-    background-color: #f5f5f5;
-    margin-top: 20px;
+    background-color: #f8f9fa;
 
     font-size: 0.7em;
     text-align: center;
   }
+  
   p {
     color: lightgreen;
     text-align: center;
+  }
+
+  a {
+    color: #f2690d;
   }
 </style>

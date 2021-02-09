@@ -3,6 +3,25 @@
 
     <div class="top-text" v-html="topTextHtml"></div>
 
+    <div class="row">
+      <div class="col-12 mb-2">
+        <input v-model="searchTerm" type="text" class="form-control form-control-sm" placeholder="Search among instances">
+      </div>
+
+      <!-- TODO: implement selects
+      <div class="col-12 col-sm-3 mb-2">
+        <select class="custom-select custom-select-sm">
+          <option>Category</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-2 mb-2">
+        <select class="custom-select custom-select-sm">
+          <option>Language</option>
+        </select>
+      </div>
+      -->
+    </div>
+
     <vue-good-table
       mode="remote"
       :columns="columns"
@@ -11,14 +30,17 @@
       :totalRows="totalRecords"
 
       :pagination-options="paginationOptions"
-      :search-options="searchOptions"
+      :search-options="{
+        enabled: true,
+        externalQuery: searchTerm
+      }"
 
       @on-search="onSearch"
       @on-page-change="onPageChange"
       @on-sort-change="onSortChange"
       @on-per-page-change="onPerPageChange"
 
-      styleClass="table table-bordered table-stripped"
+      styleClass="table table-stripped"
     >
       <div slot="emptystate">
         <span v-if="totalRecords === 0">No results.</span>
@@ -29,6 +51,10 @@
         <span v-if="props.column.field === 'name'" :title="getInstanceNameTitle(props.row)">{{ props.row.name }}</span>
 
         <a v-else-if="props.column.field === 'host'" :href="getUrl(props.row.host)" target="_blank">{{ props.row.host }}</a>
+
+        <div v-else-if="props.column.field === 'version'"  class="version">
+          <code :title="props.row.version">{{ props.row.version }}</code>
+        </div>
 
         <div class="text-center" v-else-if="props.column.field === 'signupAllowed'">
           <span class="check-mark" v-if="props.row.signupAllowed">&#x2714;</span>
@@ -116,6 +142,17 @@
     font-size: 14px;
     margin-bottom: 20px;
   }
+
+  a,
+  a:hover {
+    color: #f2690d;
+  }
+
+  table th,
+  .vgt-wrap__footer {
+    border: none !important;
+    background: none !important;
+  }
 </style>
 
 <script lang="ts">
@@ -139,7 +176,7 @@
         tdClass: 'name'
       },
       {
-        label: 'Url',
+        label: 'URL',
         field: 'host',
         sortable: true,
         tdClass: 'host'
@@ -149,18 +186,6 @@
         field: 'version',
         sortable: true,
         tdClass: 'version'
-      },
-      {
-        label: 'Users',
-        field: 'totalUsers',
-        sortable: true,
-        type: 'number'
-      },
-      {
-        label: 'Local videos',
-        field: 'totalLocalVideos',
-        sortable: true,
-        type: 'number'
       },
       {
         label: 'Following',
@@ -175,8 +200,20 @@
         type: 'number'
       },
       {
+        label: 'Local videos',
+        field: 'totalLocalVideos',
+        sortable: true,
+        type: 'number'
+      },
+      {
         label: 'Total videos',
         field: 'totalVideos',
+        sortable: true,
+        type: 'number'
+      },
+      {
+        label: 'Users',
+        field: 'totalUsers',
         sortable: true,
         type: 'number'
       },
@@ -211,10 +248,8 @@
 
     perPage = 10
 
-    searchOptions = {
-      enabled: true,
-      placeholder: 'Search among instances'
-    }
+    searchTerm = ''
+    category: string
 
     paginationOptions = {
       enabled: true,
@@ -230,6 +265,8 @@
     private currentPage = 1
 
     async mounted () {
+      this.setTableFromQueryParams()
+
       this.loadData()
 
       const config = await getConfig()
@@ -262,12 +299,14 @@
 
     onPageChange (params: { currentPage: number }) {
       this.currentPage = params.currentPage
+      this.setQueryParam('page', this.currentPage)
       this.loadData()
     }
 
     onPerPageChange (params: { currentPerPage: number }) {
       this.perPage = params.currentPerPage
       this.currentPage = 1
+      this.setQueryParam('page', this.currentPage)
       this.loadData()
     }
 
@@ -277,11 +316,38 @@
       this.sort = newSort.type === 'asc' ? '' : '-'
       this.sort += newSort.field
 
+      this.setQueryParam('sort', this.sort)
+
       this.loadData()
+    }
+
+    private setQueryParam (name: string, value: string | number) {
+      let query = { ...this.$route.query }
+
+      if (value) query = Object.assign(query, { [name]: value })
+      else delete query[name]
+
+      this.$router.push({
+        path: this.$route.path,
+        query
+      })
+    }
+
+    private setTableFromQueryParams () {
+      for (var key in this.$route.query){
+        if (key === 'sort') {
+          this.sort = this.$route.query[key] as string
+        } else if (key === 'page') {
+          this.currentPage = +this.$route.query[key]
+        } else if (key === 'search') {
+          this.search = this.searchTerm = this.$route.query[key] as string
+        }
+      }
     }
 
     private onSearchImpl (params: { searchTerm: string }) {
       this.search = params.searchTerm
+      this.setQueryParam('search', this.search)
       this.loadData()
     }
 

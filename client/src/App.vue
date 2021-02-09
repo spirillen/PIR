@@ -16,12 +16,12 @@
               Instances
             </b-nav-item>
 
-            <b-nav-item to="/instances/add" exact>
-              Add your instance
+            <b-nav-item to="/instances/stats">
+              Statistics
             </b-nav-item>
 
-            <b-nav-item to="/instances/stats" exact>
-              Stats
+            <b-nav-item to="/instances/add" exact>
+              Add
             </b-nav-item>
 
             <b-nav-item href="mailto:rt+abuse-peertube@framasoft.org" target="_blank">
@@ -61,15 +61,27 @@ export default {
 <style lang="scss">
   @import '../node_modules/bootstrap/scss/bootstrap';
 
-  a {
-    outline: 0;
-
-    &.router-link-active {
-      font-weight: 600;
-    }
+  body {
+    background-color: #f8f9fa;
   }
 
   #main-container {
     margin-top: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 20px;
+  }
+</style>
+
+<style lang="scss" scoped>
+  a {
+    outline: 0;
+    font-weight: 600;
+    opacity: 0.7;
+
+    &.router-link-active {
+      opacity: 1;
+    }
   }
 </style>
