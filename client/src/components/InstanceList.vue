@@ -23,7 +23,6 @@
     </div>
 
     <vue-good-table
-      ref="table"
       mode="remote"
       :columns="columns"
       :rows="rows"
@@ -337,15 +336,11 @@
     private setTableFromQueryParams () {
       for (var key in this.$route.query){
         if (key === 'sort') {
-          this.sort = this.$route.query[key]
-          const type = this.sort.includes('-') ? 'desc' : 'asc'
-          const field = this.sort.replace('-', '')
-
-          this.$refs.table.sorts = [{ field, type }]
+          this.sort = this.$route.query[key] as string
         } else if (key === 'page') {
-          this.currentPage = this.$route.query[key]
+          this.currentPage = +this.$route.query[key]
         } else if (key === 'search') {
-          this.search = this.searchTerm = this.$route.query[key]
+          this.search = this.searchTerm = this.$route.query[key] as string
         }
       }
     }
