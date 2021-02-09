@@ -1,7 +1,7 @@
 <template>
   <div>
     <div v-if="stats">
-      <h1 v-if="beforeDate">Statistics for {{ beforeDateDisplay }}</h1>
+      <h1 v-if="beforeDate">Statistics for {{ beforeDate | formatDate }}</h1>
 
       <div class="dashboard">
         <div class="block">
@@ -36,14 +36,14 @@
       </div>
     </div>
     <div v-else class="empty-state">
-      <p>Sorry, we don't have any data for {{ beforeDateDisplay }}</p>
+      <p>Sorry, we don't have any data for {{ beforeDate | formatDate }}</p>
     </div>
 
     <instance-stats-history v-if="stats" class="instance-stats-history"></instance-stats-history>
   </div>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 
   h1,
   p {
@@ -121,13 +121,8 @@
     },
     filters: {
       formatNumber: (value: string) => value.toLocaleString(),
-
-      formatBytes: (value: string) => bytes.format(parseInt(value, 10))
-    },
-    computed: {
-      beforeDateDisplay: function () {
-        return dayjs(this.beforeDate).format('dddd, MMMM D YYYY')
-      }
+      formatBytes: (value: string) => bytes.format(parseInt(value, 10)),
+      formatDate: (value: string) => dayjs(value).format('dddd, MMMM D YYYY')
     }
   })
   export default class InstanceStats extends Vue {
