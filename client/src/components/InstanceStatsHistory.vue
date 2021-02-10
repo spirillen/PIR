@@ -2,8 +2,8 @@
   <div class="row">
     <div class="chart col-md-6" v-for="chart in charts" :key="chart.id">
       <la-cartesian autoresize :bound="[0]" :data="chart.data">
-        <la-area color="#f2690d" dot curve prop="value1" :label="chart.label1"></la-area>
-        <la-area v-if="chart.label2" color="#83d7db" dot curve prop="value2" :label="chart.label2"></la-area>
+        <la-area color="#febc6b" fill-color="#fde1ce" :width="2" dot curve prop="value1" :label="chart.label1"></la-area>
+        <la-area v-if="chart.label2" color="#83d7db" fill-color="#b1eef0" dot curve prop="value2" :label="chart.label2"></la-area>
         <la-area v-if="chart.label3" color="#6bc3e7" dot curve prop="value3" :label="chart.label3"></la-area>
 
         <la-x-axis v-bind:fontSize="11" prop="date" :interval="interval"></la-x-axis>
@@ -17,7 +17,6 @@
 </template>
 
 <style lang="scss">
-
   .chart {
     margin-top: 50px;
 
@@ -25,15 +24,14 @@
       display: none;
     }
   }
-
 </style>
 
 <script lang="ts">
-  import { Component, Vue } from 'vue-property-decorator'
-  import { getGlobalStatsHistory } from '../shared/instance-http'
+  import { Component, Vue, Prop } from 'vue-property-decorator'
 
   import { Area, Cartesian, Legend, Tooltip, XAxis, YAxis } from 'laue'
   import { GlobalStats } from '../../../shared/models/global-stats.model'
+  import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
 
   @Component({
     components: {
@@ -46,13 +44,12 @@
     }
   })
   export default class InstanceStatsHistory extends Vue {
+    @Prop(Object) readonly history: GlobalStatsHistory | undefined
     charts: any[] = []
     total!: number
 
-    async mounted () {
-      const beforeDate = this.$route?.query?.beforeDate as string
-      const history = await getGlobalStatsHistory({ beforeDate })
-      const data = history.data.reverse()
+    mounted () {
+      const data = this.history.data.reverse()
 
       this.charts = [
         this.chartBuilder([ 'Instances' ], data, [ 'totalInstances' ]),
