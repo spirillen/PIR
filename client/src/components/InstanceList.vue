@@ -145,7 +145,7 @@
 
   a,
   a:hover {
-    color: #f2690d;
+    color: #e85d00;
   }
 
   table th,
