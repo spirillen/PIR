@@ -1,6 +1,6 @@
 import { Order, QueryTypes } from 'sequelize'
 import { AllowNull, BelongsTo, Column, CreatedAt, DataType, ForeignKey, Model, Table, UpdatedAt } from 'sequelize-typescript'
-import { ServerStats } from '../../PeerTube/shared/models/server/server-stats.model'
+import { ServerStats } from '@peertube/peertube-types'
 import { MAX_HISTORY_SIZE } from '../initializers/constants'
 import { InstanceModel } from './instance'
 

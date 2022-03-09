@@ -1,4 +1,4 @@
-import { NSFWPolicyType } from "PeerTube/shared/models/videos/nsfw-policy.type"
+import { NSFWPolicyType } from '@peertube/peertube-types'
 
 export type InstanceFilters = {
   start: number

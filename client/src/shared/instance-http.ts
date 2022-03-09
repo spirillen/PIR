@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ResultList } from '../../../PeerTube/shared/models/result-list.model'
+import { ResultList } from '@peertube/peertube-types'
 import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
 import { GlobalStats } from '../../../shared/models/global-stats.model'
 import { Instance } from '../../../shared/models/instance.model'

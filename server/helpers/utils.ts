@@ -1,8 +1,8 @@
 import * as Bluebird from 'bluebird'
+import * as dns from 'dns'
 import * as express from 'express'
 import * as retry from 'retry'
-import * as dns from 'dns'
-import { ResultList } from '../../PeerTube/shared/models'
+import { ResultList } from '@peertube/peertube-types'
 
 function badRequest (req: express.Request, res: express.Response, next: express.NextFunction) {
   return res.type('json').status(400).end()

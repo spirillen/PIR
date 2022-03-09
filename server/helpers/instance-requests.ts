@@ -1,12 +1,10 @@
-import { ServerConfig } from '../../PeerTube/shared/models'
-import { ServerStats } from '../../PeerTube/shared/models/server/server-stats.model'
 import { InstanceConnectivityStats } from 'shared/models/instance-connectivity-stats.model'
+import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
+import { REQUEST_TIMEOUT } from '../initializers/constants'
 import { countryLookup } from '../initializers/geoip'
 import { isTestInstance } from './core-utils'
-import { faultTolerantResolve } from './utils'
 import { doRequest } from './requests'
-import { About } from '../../PeerTube/shared/models/server'
-import { REQUEST_TIMEOUT } from '../initializers/constants'
+import { faultTolerantResolve } from './utils'
 
 async function fetchInstanceConfig (host: string) {
   const path = '/api/v1/config'

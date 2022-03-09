@@ -1,3 +1,0 @@
-[submodule "PeerTube"]
-	path = PeerTube
-	url = https://github.com/Chocobozzz/PeerTube.git

@@ -1,5 +1,5 @@
+import { NSFWPolicyType } from '@peertube/peertube-types'
 import { InstanceStats } from './instance-stats.model'
-import { NSFWPolicyType } from '../../PeerTube/shared/models/videos/nsfw-policy.type'
 
 export interface Instance extends InstanceStats {
   id: number

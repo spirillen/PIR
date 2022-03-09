@@ -1,7 +1,9 @@
 import * as express from 'express'
-import { ServerConfig } from '../../../PeerTube/shared/models'
-import { ServerStats } from '../../../PeerTube/shared/models/server/server-stats.model'
 import { InstanceConnectivityStats } from 'shared/models/instance-connectivity-stats.model'
+import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
+import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
+import { GlobalStats } from '../../../shared/models/global-stats.model'
+import { InstanceStatsHistory } from '../../../shared/models/instance-stats-history.model'
 import { retryTransactionWrapper } from '../../helpers/database-utils'
 import { getConfigAndStatsAndAboutInstance } from '../../helpers/instance-requests'
 import { logger } from '../../helpers/logger'
@@ -9,6 +11,7 @@ import { getFormattedObjects } from '../../helpers/utils'
 import { asyncMiddleware } from '../../middlewares/async'
 import { setDefaultPagination } from '../../middlewares/pagination'
 import { setDefaultSort } from '../../middlewares/sort'
+import { historyListValidator } from '../../middlewares/validators/history'
 import {
   instanceGetValidator,
   instanceHostsValidator,
@@ -17,13 +20,8 @@ import {
 } from '../../middlewares/validators/instances'
 import { paginationValidator } from '../../middlewares/validators/pagination'
 import { instanceHostsSortValidator, instancesSortValidator } from '../../middlewares/validators/sort'
-import { InstanceModel } from '../../models/instance'
 import { HistoryModel } from '../../models/history'
-import { InstanceStatsHistory } from '../../../shared/models/instance-stats-history.model'
-import { GlobalStats } from '../../../shared/models/global-stats.model'
-import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
-import { About } from '../../../PeerTube/shared/models/server'
-import { historyListValidator } from '../../middlewares/validators/history'
+import { InstanceModel } from '../../models/instance'
 
 const instancesRouter = express.Router()
 
