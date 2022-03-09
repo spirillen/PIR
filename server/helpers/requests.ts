@@ -1,14 +1,15 @@
-import * as Bluebird from 'bluebird'
-import * as request from 'request'
+import { got } from 'got'
+import { REQUEST_TIMEOUT } from '../initializers/constants.js'
 
-function doRequest (
-  requestOptions: request.CoreOptions & request.UriOptions
-): Bluebird<{ response: request.RequestResponse, body: any }> {
-  return new Bluebird<{ response: request.RequestResponse, body: any }>((res, rej) => {
-    request(requestOptions, (err, response, body) => err ? rej(err) : res({ response, body }))
+function doJSONRequest <T> (url: string) {
+  return got<T>(url, {
+    responseType: 'json',
+    timeout: {
+      request: REQUEST_TIMEOUT
+    }
   })
 }
 
 export {
-  doRequest
+  doJSONRequest
 }

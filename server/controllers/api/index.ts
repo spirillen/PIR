@@ -1,7 +1,7 @@
-import * as express from 'express'
-import { badRequest } from '../../helpers/utils'
-import { instancesRouter } from './instances'
-import { configRouter } from './config'
+import express from 'express'
+import { badRequest } from '../../helpers/utils.js'
+import { instancesRouter } from './instances.js'
+import { configRouter } from './config.js'
 
 const apiRouter = express.Router()
 

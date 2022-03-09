@@ -1,8 +1,8 @@
-import * as express from 'express'
-import { asyncMiddleware } from '../middlewares/async'
-import { InstanceModel } from '../models/instance'
-import { CONFIG } from '../initializers/constants'
+import express from 'express'
 import { Feed } from 'feed'
+import { CONFIG } from '../initializers/constants.js'
+import { asyncMiddleware } from '../middlewares/async.js'
+import { InstanceModel } from '../models/instance.js'
 
 const feedsRouter = express.Router()
 

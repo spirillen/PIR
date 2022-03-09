@@ -1,7 +1,7 @@
-import * as express from 'express'
+import express from 'express'
 import { query } from 'express-validator'
-import { logger } from '../../helpers/logger'
-import { areValidationErrors } from './utils'
+import { logger } from '../../helpers/logger.js'
+import { areValidationErrors } from './utils.js'
 
 const paginationValidator = [
   query('start').optional().isInt({ min: 0 }).withMessage('Should have a number start'),

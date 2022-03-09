@@ -1,4 +1,4 @@
-import { GlobalStats } from './global-stats.model'
+import { GlobalStats } from './global-stats.model.js'
 
 export interface GlobalStatsHistory {
   data: {

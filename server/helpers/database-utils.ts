@@ -1,6 +1,6 @@
-import * as retry from 'async/retry'
-import * as Bluebird from 'bluebird'
-import { logger } from './logger'
+import retry from 'async/retry.js'
+import Bluebird from 'bluebird'
+import { logger } from './logger.js'
 
 type RetryTransactionWrapperOptions = { errorMessage: string, arguments?: any[] }
 function retryTransactionWrapper <T> (

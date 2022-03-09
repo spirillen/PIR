@@ -1,9 +1,9 @@
-import * as express from 'express'
+import express from 'express'
 import { body, param, query } from 'express-validator'
-import { isHostValid } from '../../helpers/custom-validators/instances'
-import { logger } from '../../helpers/logger'
-import { InstanceModel } from '../../models/instance'
-import { areValidationErrors } from './utils'
+import { isHostValid } from '../../helpers/custom-validators/instances.js'
+import { logger } from '../../helpers/logger.js'
+import { InstanceModel } from '../../models/instance.js'
+import { areValidationErrors } from './utils.js'
 
 const instancesListValidator = [
   query('signup').optional().isBoolean().withMessage('Should have a valid signup filter'),

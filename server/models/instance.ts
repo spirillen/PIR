@@ -1,14 +1,11 @@
 import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
-import { InstanceConnectivityStats } from 'shared/models/instance-connectivity-stats.model'
-import { InstanceFilters } from 'shared/models/instance-filters.model'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
-import { InstanceHost } from '../../shared/models/instance-host.model'
-import { Instance } from '../../shared/models/instance.model'
-import { isHostValid } from '../helpers/custom-validators/instances'
-import { logger } from '../helpers/logger'
-import { INSTANCE_SCORE } from '../initializers/constants'
-import { getSort, throwIfNotValid } from './utils'
+import { Instance, InstanceConnectivityStats, InstanceFilters, InstanceHost } from '../../shared/models/index.js'
+import { isHostValid } from '../helpers/custom-validators/instances.js'
+import { logger } from '../helpers/logger.js'
+import { INSTANCE_SCORE } from '../initializers/constants.js'
+import { getSort, throwIfNotValid } from './utils.js'
 
 @Table({
   tableName: 'instance',
@@ -324,7 +321,8 @@ export class InstanceModel extends Model {
     if (Array.isArray(options.languagesOr)) {
       whereAnd.push({
         languages: {
-          [ Op.overlap ]: options.languagesOr
+          // FIXME: typings
+          [ Op.overlap ]: options.languagesOr as any
         }
       })
     }
@@ -332,7 +330,8 @@ export class InstanceModel extends Model {
     if (Array.isArray(options.categoriesOr)) {
       whereAnd.push({
         categories: {
-          [ Op.overlap ]: options.categoriesOr
+          // FIXME: typings
+          [ Op.overlap ]: options.categoriesOr as any
         }
       })
     }

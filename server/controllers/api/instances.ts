@@ -1,27 +1,24 @@
 import * as express from 'express'
-import { InstanceConnectivityStats } from 'shared/models/instance-connectivity-stats.model'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
-import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
-import { GlobalStats } from '../../../shared/models/global-stats.model'
-import { InstanceStatsHistory } from '../../../shared/models/instance-stats-history.model'
-import { retryTransactionWrapper } from '../../helpers/database-utils'
-import { getConfigAndStatsAndAboutInstance } from '../../helpers/instance-requests'
-import { logger } from '../../helpers/logger'
-import { getFormattedObjects } from '../../helpers/utils'
-import { asyncMiddleware } from '../../middlewares/async'
-import { setDefaultPagination } from '../../middlewares/pagination'
-import { setDefaultSort } from '../../middlewares/sort'
-import { historyListValidator } from '../../middlewares/validators/history'
+import { GlobalStats, GlobalStatsHistory, InstanceConnectivityStats, InstanceStatsHistory } from '../../../shared/models/index.js'
+import { retryTransactionWrapper } from '../../helpers/database-utils.js'
+import { getConfigAndStatsAndAboutInstance } from '../../helpers/instance-requests.js'
+import { logger } from '../../helpers/logger.js'
+import { getFormattedObjects } from '../../helpers/utils.js'
+import { asyncMiddleware } from '../../middlewares/async.js'
+import { setDefaultPagination } from '../../middlewares/pagination.js'
+import { setDefaultSort } from '../../middlewares/sort.js'
+import { historyListValidator } from '../../middlewares/validators/history.js'
 import {
   instanceGetValidator,
   instanceHostsValidator,
   instancesAddValidator,
   instancesListValidator
-} from '../../middlewares/validators/instances'
-import { paginationValidator } from '../../middlewares/validators/pagination'
-import { instanceHostsSortValidator, instancesSortValidator } from '../../middlewares/validators/sort'
-import { HistoryModel } from '../../models/history'
-import { InstanceModel } from '../../models/instance'
+} from '../../middlewares/validators/instances.js'
+import { paginationValidator } from '../../middlewares/validators/pagination.js'
+import { instanceHostsSortValidator, instancesSortValidator } from '../../middlewares/validators/sort.js'
+import { HistoryModel } from '../../models/history.js'
+import { InstanceModel } from '../../models/instance.js'
 
 const instancesRouter = express.Router()
 

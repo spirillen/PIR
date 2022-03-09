@@ -1,50 +1,34 @@
-import { InstanceConnectivityStats } from 'shared/models/instance-connectivity-stats.model'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
-import { REQUEST_TIMEOUT } from '../initializers/constants'
-import { countryLookup } from '../initializers/geoip'
-import { isTestInstance } from './core-utils'
-import { doRequest } from './requests'
-import { faultTolerantResolve } from './utils'
+import { InstanceConnectivityStats } from '../../shared/models/index.js'
+import { countryLookup } from '../initializers/geoip.js'
+import { isTestInstance } from './core-utils.js'
+import { doJSONRequest } from './requests.js'
+import { faultTolerantResolve } from './utils.js'
 
 async function fetchInstanceConfig (host: string) {
   const path = '/api/v1/config'
+  const url = getScheme() + host + path
 
-  const options = {
-    uri: getScheme() + host + path,
-    method: 'GET',
-    json: true,
-    timeout: REQUEST_TIMEOUT
-  }
+  const { body } = await doJSONRequest<ServerConfig>(url)
 
-  const { body } = await doRequest(options)
-  return body as ServerConfig
+  return body
 }
 
 async function fetchInstanceAbout (host: string) {
   const path = '/api/v1/config/about'
+  const url = getScheme() + host + path
 
-  const options = {
-    uri: getScheme() + host + path,
-    method: 'GET',
-    json: true,
-    timeout: REQUEST_TIMEOUT
-  }
+  const { body } = await doJSONRequest<About>(url)
 
-  const { body } = await doRequest(options)
-  return body as About
+  return body
 }
 
 async function fetchInstanceStats (host: string) {
   const path = '/api/v1/server/stats'
+  const url = getScheme() + host + path
 
-  const options = {
-    uri: getScheme() + host + path,
-    method: 'GET',
-    json: true,
-    timeout: REQUEST_TIMEOUT
-  }
+  const { body } = await doJSONRequest<ServerStats>(url)
 
-  const { body } = await doRequest(options)
   const ipv4Addresses = await faultTolerantResolve(host, 'A')
   const ipv6Addresses = await faultTolerantResolve(host, 'AAAA')
   const addresses = [...ipv4Addresses, ...ipv6Addresses]
@@ -55,7 +39,7 @@ async function fetchInstanceStats (host: string) {
     : undefined
 
   return {
-    stats: body as ServerStats,
+    stats: body,
     connectivityStats: {
       supportsIPv6,
       country

@@ -1,9 +1,11 @@
-import * as Pino from 'pino'
-import { CONFIG } from '../initializers/constants'
+import Pino from 'pino'
+import { CONFIG } from '../initializers/constants.js'
 
 const pino = Pino({
-  prettyPrint: true,
-  level: CONFIG.LOG.LEVEL
+  level: CONFIG.LOG.LEVEL,
+  transport: {
+    target: 'pino-pretty'
+  }
 })
 
 // ---------------------------------------------------------------------------

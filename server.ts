@@ -1,20 +1,20 @@
-import { isTestInstance } from './server/helpers/core-utils'
+import { isTestInstance } from './server/helpers/core-utils.js'
 if (isTestInstance()) {
   require('source-map-support').install()
 }
 
-import * as bodyParser from 'body-parser'
-import * as express from 'express'
-import * as cors from 'cors'
-import * as morgan from 'morgan'
-import { join } from 'path'
-import { apiRouter } from './server/controllers/api'
-import { feedsRouter } from './server/controllers/feeds'
-import { logger } from './server/helpers/logger'
-import { API_VERSION, CONFIG } from './server/initializers/constants'
+import bodyParser from 'body-parser'
+import express from 'express'
+import cors from 'cors'
+import morgan from 'morgan'
+import { join, resolve } from 'path'
+import { apiRouter } from './server/controllers/api/index.js'
+import { feedsRouter } from './server/controllers/feeds.js'
+import { logger } from './server/helpers/logger.js'
+import { API_VERSION, CONFIG } from './server/initializers/constants.js'
 // Initialize database and models
-import { initDatabaseModels, sequelizeTypescript } from './server/initializers/database'
-import { RequestsScheduler } from './server/lib/requests-scheduler'
+import { initDatabaseModels, sequelizeTypescript } from './server/initializers/database.js'
+import { RequestsScheduler } from './server/lib/requests-scheduler.js'
 
 const app = express()
 app.set('trust proxy', 'loopback, uniquelocal')
@@ -42,9 +42,9 @@ app.use(apiRoute, apiRouter)
 app.use('/feeds/', feedsRouter)
 
 // Static client files
-app.use('/js/', express.static(join(__dirname, '../client/dist/js')))
-app.use('/css/', express.static(join(__dirname, '../client/dist/css')))
-app.use('/img/', express.static(join(__dirname, '../client/dist/img')))
+app.use('/js/', express.static(resolve('../client/dist/js')))
+app.use('/css/', express.static(resolve('../client/dist/css')))
+app.use('/img/', express.static(resolve('../client/dist/img')))
 
 app.use('/*', function (req, res) {
   return res.sendFile(join(__dirname, '../client/dist/index.html'))

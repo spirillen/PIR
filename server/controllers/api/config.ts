@@ -1,6 +1,6 @@
-import * as express from 'express'
-import { CONFIG } from '../../initializers/constants'
-import { ServerConfig } from 'shared/models/server-config.model'
+import express from 'express'
+import { CONFIG } from '../../initializers/constants.js'
+import { ServerConfig } from 'shared/models/server-config.model.js'
 
 const configRouter = express.Router()
 

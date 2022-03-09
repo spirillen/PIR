@@ -1,12 +1,12 @@
 import { Sequelize as SequelizeTypescript } from 'sequelize-typescript'
-import { isTestInstance } from '../helpers/core-utils'
-import { logger } from '../helpers/logger'
+import { isTestInstance } from '../helpers/core-utils.js'
+import { logger } from '../helpers/logger.js'
+import { InstanceModel } from '../models/instance.js'
+import { CONFIG } from './constants.js'
+import { HistoryModel } from '../models/history.js'
+import pg from 'pg'
 
-import { InstanceModel } from '../models/instance'
-import { CONFIG } from './constants'
-import { HistoryModel } from '../models/history'
-
-require('pg').defaults.parseInt8 = true // Avoid BIGINT to be converted to string
+pg.defaults.parseInt8 = true // Avoid BIGINT to be converted to string
 
 const dbname = CONFIG.DATABASE.DBNAME
 const username = CONFIG.DATABASE.USERNAME

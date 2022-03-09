@@ -1,4 +1,4 @@
-import { Literal } from 'sequelize/types/lib/utils'
+import { Literal } from 'sequelize/types/utils'
 
 // Translate for example "-name" to [ [ 'name', 'DESC' ], [ 'id', 'ASC' ] ]
 function getSort (value: string, lastSort: string[] = [ 'id', 'ASC' ], mappingColumns?: { [ id: string ]: Literal | string }) {

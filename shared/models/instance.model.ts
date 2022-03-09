@@ -1,5 +1,5 @@
 import { NSFWPolicyType } from '@peertube/peertube-types'
-import { InstanceStats } from './instance-stats.model'
+import { InstanceStats } from './instance-stats.model.js'
 
 export interface Instance extends InstanceStats {
   id: number

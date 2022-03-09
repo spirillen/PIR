@@ -1,5 +1,5 @@
-import * as config from 'config'
-import { isTestInstance } from '../helpers/core-utils'
+import config from 'config'
+import { isTestInstance } from '../helpers/core-utils.js'
 
 const API_VERSION = 'v1'
 

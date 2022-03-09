@@ -1,7 +1,7 @@
-import * as express from 'express'
+import express from 'express'
 import { query } from 'express-validator'
-import { logger } from '../../helpers/logger'
-import { areValidationErrors } from './utils'
+import { logger } from '../../helpers/logger.js'
+import { areValidationErrors } from './utils.js'
 
 const historyListValidator = [
   query('beforeDate').optional().isISO8601().withMessage('Should have a valid beforeDate date'),

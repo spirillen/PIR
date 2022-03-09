@@ -1,9 +1,9 @@
-import { getConfigAndStatsAndAboutInstance } from '../helpers/instance-requests'
-import { CONCURRENCY_REQUESTS, SCHEDULER_INTERVAL } from '../initializers/constants'
-import { InstanceModel } from '../models/instance'
-import { logger } from '../helpers/logger'
-import * as Bluebird from 'bluebird'
-import { HistoryModel } from '../models/history'
+import Bluebird from 'bluebird'
+import { getConfigAndStatsAndAboutInstance } from '../helpers/instance-requests.js'
+import { logger } from '../helpers/logger.js'
+import { CONCURRENCY_REQUESTS, SCHEDULER_INTERVAL } from '../initializers/constants.js'
+import { HistoryModel } from '../models/history.js'
+import { InstanceModel } from '../models/instance.js'
 
 export class RequestsScheduler {
 

@@ -1,7 +1,7 @@
-import * as Bluebird from 'bluebird'
-import * as dns from 'dns'
-import * as express from 'express'
-import * as retry from 'retry'
+import Bluebird from 'bluebird'
+import dns from 'dns'
+import express from 'express'
+import retry from 'retry'
 import { ResultList } from '@peertube/peertube-types'
 
 function badRequest (req: express.Request, res: express.Response, next: express.NextFunction) {

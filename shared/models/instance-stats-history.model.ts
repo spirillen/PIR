@@ -1,4 +1,4 @@
-import { InstanceStats } from './instance-stats.model'
+import { InstanceStats } from './instance-stats.model.js'
 
 export interface InstanceStatsHistory {
   data: {

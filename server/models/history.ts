@@ -1,8 +1,8 @@
 import { Order, QueryTypes } from 'sequelize'
 import { AllowNull, BelongsTo, Column, CreatedAt, DataType, ForeignKey, Model, Table, UpdatedAt } from 'sequelize-typescript'
 import { ServerStats } from '@peertube/peertube-types'
-import { MAX_HISTORY_SIZE } from '../initializers/constants'
-import { InstanceModel } from './instance'
+import { MAX_HISTORY_SIZE } from '../initializers/constants.js'
+import { InstanceModel } from './instance.js'
 
 @Table({
   tableName: 'history',
