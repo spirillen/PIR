@@ -8,6 +8,7 @@ import express from 'express'
 import cors from 'cors'
 import morgan from 'morgan'
 import { join, resolve } from 'path'
+import { URL } from 'url'
 import { apiRouter } from './server/controllers/api/index.js'
 import { feedsRouter } from './server/controllers/feeds.js'
 import { logger } from './server/helpers/logger.js'
@@ -15,6 +16,8 @@ import { API_VERSION, CONFIG } from './server/initializers/constants.js'
 // Initialize database and models
 import { initDatabaseModels, sequelizeTypescript } from './server/initializers/database.js'
 import { RequestsScheduler } from './server/lib/requests-scheduler.js'
+
+const __dirname = new URL('.', import.meta.url).pathname;
 
 const app = express()
 app.set('trust proxy', 'loopback, uniquelocal')
@@ -42,9 +45,10 @@ app.use(apiRoute, apiRouter)
 app.use('/feeds/', feedsRouter)
 
 // Static client files
-app.use('/js/', express.static(resolve('../client/dist/js')))
-app.use('/css/', express.static(resolve('../client/dist/css')))
-app.use('/img/', express.static(resolve('../client/dist/img')))
+app.use('/js/', express.static(join(__dirname, '../client/dist/js')))
+app.use('/assets/', express.static(join(__dirname, '../client/dist/assets')))
+app.use('/css/', express.static(join(__dirname, '../client/dist/css')))
+app.use('/img/', express.static(join(__dirname, '../client/dist/img')))
 
 app.use('/*', function (req, res) {
   return res.sendFile(join(__dirname, '../client/dist/index.html'))

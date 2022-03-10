@@ -1,66 +1,102 @@
 <template>
   <div>
     <header>
-      <b-navbar toggleable="lg" variant="light">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container">
-        <b-navbar-brand to="/">
-          <span v-html="title" v-once></span>
-        </b-navbar-brand>
+          <router-link
+            class="navbar-brand"
+            to="/"
+          >
+            <span>{{ title }}</span>
+          </router-link>
 
-        <b-navbar-toggle target="nav-collapse"></b-navbar-toggle>
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon" />
+          </button>
 
-        <b-collapse id="nav-collapse" is-nav>
-          <b-navbar-nav class="ml-auto">
+          <div
+            id="navbarSupportedContent"
+            class="collapse navbar-collapse"
+          >
+            <ul class="navbar-nav ms-auto">
+              <li class="nav-item">
+                <router-link
+                  class="nav-link"
+                  to="/instances"
+                  exact
+                >
+                  Instances
+                </router-link>
+              </li>
 
-            <b-nav-item to="/instances" exact>
-              Instances
-            </b-nav-item>
+              <li class="nav-item">
+                <router-link
+                  class="nav-link"
+                  to="/instances/stats"
+                  exact
+                >
+                  Statistics
+                </router-link>
+              </li>
 
-            <b-nav-item to="/instances/stats">
-              Statistics
-            </b-nav-item>
+              <li class="nav-item">
+                <router-link
+                  class="nav-link"
+                  to="/instances/add"
+                  exact
+                >
+                  Add
+                </router-link>
+              </li>
 
-            <b-nav-item to="/instances/add" exact>
-              Add
-            </b-nav-item>
-
-            <b-nav-item href="mailto:rt+abuse-peertube@framasoft.org" target="_blank">
-              Report an instance
-            </b-nav-item>
-          </b-navbar-nav>
-        </b-collapse>
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  href="mailto:rt+abuse-peertube@framasoft.org"
+                  target="_blank"
+                >Report an instance</a>
+              </li>
+            </ul>
+          </div>
         </div>
-      </b-navbar>
+      </nav>
     </header>
 
-    <router-view id="main-container" class="container"/>
+    <router-view
+      id="main-container"
+      class="container"
+    />
+
+    <custom-footer />
   </div>
 </template>
 
-<script>
-import { BCollapse, BNavbar, BNavbarNav, BNavbarBrand, BNavItem, BNavbarToggle } from 'bootstrap-vue'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import Footer from './Footer.vue'
 
-export default {
+export default defineComponent({
   components: {
-    BCollapse,
-    BNavbar,
-    BNavbarBrand,
-    BNavItem,
-    BNavbarNav,
-    BNavbarToggle
+    'custom-footer': Footer
   },
 
   data () {
     return {
-      title: process.env.VUE_APP_TITLE
+      title: import.meta.env.VITE_APP_TITLE
     }
   }
-}
+})
 </script>
 
 <style lang="scss">
-  @import '../node_modules/bootstrap/scss/bootstrap';
-
   body {
     background-color: #f8f9fa;
   }
@@ -71,6 +107,14 @@ export default {
     display: flex;
     flex-direction: column;
     padding-bottom: 20px;
+  }
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 </style>
 
@@ -83,5 +127,9 @@ export default {
     &.router-link-active {
       opacity: 1;
     }
+  }
+
+  .navbar-brand {
+    opacity: 1;
   }
 </style>

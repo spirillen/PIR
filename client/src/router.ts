@@ -1,14 +1,10 @@
-import Vue from 'vue'
-import Router from 'vue-router'
-
-import InstanceList from '@/components/InstanceList.vue'
+import { createRouter, createWebHistory } from 'vue-router'
 import InstanceAdd from '@/components/InstanceAdd.vue'
+import InstanceList from '@/components/InstanceList.vue'
 import InstanceStats from '@/components/InstanceStats.vue'
 
-Vue.use(Router)
-
-export default new Router({
-  mode: 'history',
+export default createRouter({
+  history: createWebHistory(),
   routes: [
     {
       path: '/',

@@ -1,47 +1,278 @@
 <template>
   <div>
     <div v-if="stats">
-      <h1 v-if="beforeDate">Statistics for {{ beforeDate | formatDate }}</h1>
+      <h1 v-if="beforeDate">
+        Statistics for {{ formatDate(beforeDate) }}
+      </h1>
 
       <div class="dashboard">
-
-        <div class="block" v-for="card in cards" v-bind:key="card.key">
-
+        <div
+          v-for="card in cards"
+          :key="card.main.key"
+          class="block"
+        >
           <div class="block-text">
-            <template v-if="currentInfo && currentInfo.key === card.key">
-              <span v-if="card.key === 'totalVideoFilesSize'" class="value">{{ currentInfo.value | formatBytes | asDirection }}</span>
-              <span v-else class="value">{{ currentInfo.value | formatNumber | asDirection }}</span>
-              <span class="label">{{ currentInfo.date | formatDateShort }}</span>
-            </template>
-            <template v-else>
-              <span v-if="card.key === 'totalVideoFilesSize'" class="value">{{ stats[card.key] | formatBytes }}</span>
-              <span v-else class="value">{{ stats[card.key] | formatNumber }}</span>
-              <span class="label">{{ card.label }}</span>
-            </template>
+            <div
+              v-if="card.main.key === 'totalVideoFilesSize'"
+              class="value"
+            >
+              {{ formatBytes(stats[card.main.key]) }}
+            </div>
+            <div
+              v-else
+              class="value"
+            >
+              {{ formatNumber(stats[card.main.key]) }}
+            </div>
+            <div class="label">
+              {{ card.main.label }}
+            </div>
           </div>
 
-          <trend-chart v-if="statsWeek" :datasets="[statsWeek[card.key]]" padding="50 0 0 0"
-                       :interactive="true" @mouse-move="onMouseMove"></trend-chart>
-
+          <chart
+            v-if="statsWeek"
+            :name="card.main.key"
+            :data="statsWeek[card.main.key]"
+            :type="card.graph.type"
+          />
         </div>
-
       </div>
     </div>
 
-    <div v-else class="empty-state">
+    <div
+      v-else
+      class="empty-state"
+    >
       <template v-if="beforeDate">
-        <p>Sorry, we don't have any data for {{ beforeDate | formatDate }}</p>
+        <p>Sorry, we don't have any data for {{ formatDate(beforeDate) }}</p>
       </template>
+
       <template v-else>
-        <div class="spinner-border text-secondary" role="status">
+        <div
+          class="spinner-border text-secondary"
+          role="status"
+        >
           <span class="sr-only">Loading...</span>
         </div>
       </template>
     </div>
-
-    <instance-stats-history v-if="statsHistory" :history="statsHistory" class="instance-stats-history"></instance-stats-history>
   </div>
 </template>
+
+<script lang="ts">
+import { GlobalStats, GlobalStatsHistory } from '../../../shared/models'
+import { getGlobalStatsHistory } from '../shared/instance-http'
+import { defineComponent, watch } from 'vue'
+import Chart from '@/components/Chart.vue'
+import { useRoute } from 'vue-router'
+import { formatBytes, formatNumber } from '@/shared/utils'
+import { ChartDataset, ChartData } from 'chart.js'
+
+export default defineComponent({
+  components: {
+    Chart
+  },
+
+  data () {
+    return {
+      beforeDate: '',
+
+      stats: null as GlobalStats,
+      statsHistory: null as GlobalStatsHistory,
+
+      statsWeek: {} as {
+        [key: string]: ChartData<'line'>
+      },
+
+      cards: [
+        {
+          main: {
+            key: 'totalInstances',
+            label: 'Instances'
+          },
+          graph: {
+            type: 'number' as const,
+            data: [
+              {
+                key: 'totalInstances',
+                label: 'Instances'
+              }
+            ],
+          }
+        },
+        {
+          main: {
+            key: 'totalUsers',
+            label: 'Users'
+          },
+          graph: {
+            type: 'number' as const,
+            data: [
+              {
+                key: 'totalUsers',
+                label: 'Users'
+              },
+              {
+                key: 'totalMonthlyActiveUsers',
+                label: 'Active users'
+              }
+            ],
+          }
+        },
+        {
+          main: {
+            key: 'totalVideoComments',
+            label: 'Comments'
+          },
+          graph: {
+            type: 'number' as const,
+            data: [
+              {
+                key: 'totalVideoComments',
+                label: 'Comments'
+              }
+            ],
+          }
+        },
+        {
+          main: {
+            key: 'totalVideos',
+            label: 'Videos'
+          },
+          graph: {
+            type: 'number' as const,
+            data: [
+              {
+                key: 'totalVideos',
+                label: 'Videos'
+              }
+            ],
+          }
+        },
+        {
+          main: {
+            key: 'totalVideoViews',
+            label: 'Views'
+          },
+          graph: {
+            type: 'number' as const,
+            data: [
+              {
+                key: 'totalVideoViews',
+                label: 'Views'
+              }
+            ],
+          }
+        },
+        {
+          main: {
+            key: 'totalVideoFilesSize',
+            label: 'Of video files'
+          },
+          graph: {
+            type: 'bytes' as const,
+            data: [
+              {
+                key: 'totalVideoFilesSize',
+                label: 'Video files size'
+              }
+            ],
+          }
+        }
+      ]
+    }
+  },
+
+  mounted () {
+    this.getStats(this.$route?.query?.beforeDate as string)
+
+    const route = useRoute()
+
+    watch(
+      () => route.query,
+      to => {
+        const newBeforeDate = to.beforeDate as string
+
+        if (newBeforeDate !== this.beforeDate) this.getStats(newBeforeDate)
+        this.beforeDate = newBeforeDate
+      }
+    )
+  },
+
+  methods: {
+    formatNumber: (value: number) => formatNumber(value),
+    formatBytes: (value: number, decimals = 0) => formatBytes(value, decimals),
+    formatDate: (value: string) => new Date(value).toLocaleDateString(),
+
+    async getStats (beforeDate?: string) {
+      this.beforeDate = beforeDate || this.beforeDate
+      const statsHistory = await getGlobalStatsHistory({ beforeDate })
+
+      if (statsHistory.data.length === 0) {
+        this.statsHistory = this.stats = this.statsWeek = null
+
+        return
+      }
+
+      this.stats = statsHistory?.data[0]?.stats
+      this.statsHistory = statsHistory
+
+      for (const card of this.cards) {
+        this.statsWeek[card.main.key] = this.getDatasetAndLabels(card.graph.data)
+      }
+    },
+
+    getDatasetAndLabels (graphData: { key: string, label: string }[]): ChartData<'line'> {
+      // Compute difference with the previous days
+      const lastHistory = this.statsHistory?.data?.slice(0, 90).reverse()
+      const labels: string[] = []
+      const datasets: ChartDataset<'line'>[] = []
+
+      const colors = [
+        {
+          backgroundColor: '#f2690d2e',
+          borderColor: '#febc6b',
+        },
+        {
+          backgroundColor: '#8ef8fb',
+          borderColor: '#4bd3d7'
+        }
+      ]
+
+      for (let i = 0; i < graphData.length; i++) {
+        const data = graphData[i]
+
+        const dataset: ChartDataset<'line'> = {
+          label: data.label,
+          borderWidth: 2,
+          cubicInterpolationMode: 'monotone',
+          pointRadius: 0,
+          fill: true,
+          data: [],
+
+          ...colors[i]
+        }
+
+        for (let dataHistory of lastHistory) {
+          if (i === 0) {
+            labels.push(new Date(dataHistory.date).toLocaleDateString())
+          }
+
+          dataset.data.push(dataHistory.stats[data.key])
+        }
+
+        datasets.push(dataset)
+      }
+
+      return {
+        labels,
+
+        datasets
+      }
+    }
+  }
+})
+</script>
 
 <style lang="scss" scoped>
   h1,
@@ -54,45 +285,27 @@
 
   .dashboard {
     display: grid;
-    grid-gap: 3vw;
-    grid-template-columns: repeat( auto-fit, minmax(200px, 1fr) );
+    gap: 20px;
+    grid-template-columns: repeat(1, 1fr);
 
-    @media screen and (min-width: 600px) {
+    @media screen and (min-width: 800px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media screen and (min-width: 1400px) {
       grid-template-columns: repeat(3, 1fr);
     }
   }
 
   .block {
-    position: relative;
-    display: inline-flex;
-    flex-direction: column;
-    justify-content: center;
     border-radius: 10px;
     background-color: white;
     color: gray;
     box-shadow: 1px 1px 1em rgba(0, 0, 0, 0.04);
-    text-align: center;
-    overflow: hidden;
-
-    height: 125px;
-    @media screen and (max-width: 600px) {
-      height: 100px;
-    }
 
     .block-text {
-      position: absolute;
-      top: 5px;
-      left: 10px;
       text-align: left;
-
-      .label, .value {
-        width: min-content;
-        white-space: nowrap;
-      }
-    }
-
-    .label, .value {
-      display: block;
+      margin: 5px 0 10px 10px;
     }
 
     .label {
@@ -106,10 +319,6 @@
     }
   }
 
-  .instance-stats-history {
-    margin: 3rem 0;
-  }
-
   .empty-state {
     position: relative;
     top: -20px;
@@ -119,152 +328,3 @@
     align-items: center;
   }
 </style>
-
-<style lang="scss">
-  // trend chart colors
-  .vtc {
-    --fill-color: #f2690d;
-    --line-color: #febc6b;
-
-    .stroke {
-      stroke: var(--line-color);
-    }
-
-    .fill {
-      fill: var(--fill-color);
-      opacity: .2;
-    }
-
-    .active-line {
-      stroke: rgba(0, 0, 0, 0.2);
-    }
-
-    .point {
-      display: none;
-      fill: var(--line-color);
-      stroke: var(--line-color);
-
-      &.is-active {
-        display: block;
-      }
-    }
-  }
-</style>
-
-<script lang="ts">
-  import { Component, Vue, Watch } from 'vue-property-decorator'
-
-  import { GlobalStats } from '../../../shared/models/global-stats.model'
-  import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
-  import { getGlobalStatsHistory } from '../shared/instance-http'
-
-  import * as bytes from 'bytes'
-  import dayjs from 'dayjs'
-  import TrendChart from 'vue-trend-chart'
-  import InstanceStatsHistory from '@/components/InstanceStatsHistory.vue'
-
-  @Component({
-    components: {
-      InstanceStatsHistory,
-      TrendChart
-    },
-    filters: {
-      asDirection: (value: string) => String(value).startsWith('-')
-        ? '▼' + value.replace('-', '')
-        : '▲' + value,
-      formatNumber: (value: string) => value.toLocaleString(),
-      formatBytes: (value: string) => bytes.format(parseInt(value, 10)),
-      formatDate: (value: string) => dayjs(value).format('dddd, MMMM D YYYY'),
-      formatDateShort: (value: string) => dayjs(value).format('MMM D, YYYY')
-    }
-  })
-  export default class InstanceStats extends Vue {
-    beforeDate = ''
-    stats: GlobalStats = null
-    statsHistory: GlobalStatsHistory = null
-    statsWeek: {
-      [key: string]: {
-        data: {
-          key: string // needed duplicate for onMouseMove/currentInfo
-          date: string
-          value: string
-        }
-      }
-    } = null
-    currentInfo: {
-      key: string
-      date: string
-      value: string
-    } = null
-    cards = [
-      { key: 'totalInstances', label: 'Instances' },
-      { key: 'totalUsers', label: 'Users' },
-      { key: 'totalVideoComments', label: 'Comments' },
-      { key: 'totalVideos', label: 'Videos' },
-      { key: 'totalVideoViews', label: 'Views' },
-      { key: 'totalVideoFilesSize', label: 'Of video files' }
-    ]
-
-    @Watch('$route') onRouteChanged(to, from) {
-      const newBeforeDate = to.query?.beforeDate as string
-      if (newBeforeDate !== this.beforeDate) this.getStats(newBeforeDate)
-      this.beforeDate = newBeforeDate
-    }
-
-    mounted () {
-      this.getStats(this.$route?.query?.beforeDate as string)
-    }
-
-    onMouseMove (params: any) {
-      if (!params) {
-        this.currentInfo = null
-        return
-      }
-
-      this.currentInfo = {
-        key: params.data[0]?.key,
-        date: params.data[0]?.date,
-        value: params.data[0]?.value
-      }
-    }
-
-    async getStats (beforeDate?: string) {
-      this.beforeDate = beforeDate || this.beforeDate
-      const statsHistory = await getGlobalStatsHistory({ beforeDate })
-
-      if (statsHistory.data.length > 0) {
-        this.stats = statsHistory?.data[0]?.stats
-        this.statsHistory = statsHistory
-        this.cards.forEach(card => {
-          this.statsWeek = Object.assign(this.statsWeek || {}, { [card.key]: this.setStatsForWeek(card.key) })
-        })
-      } else {
-        this.statsHistory = this.stats = this.statsWeek = null
-      }
-    }
-
-    private setStatsForWeek (key: string) {
-      // compute difference with the previous day for today + 7 previous days
-      const last9data = this.statsHistory?.data?.slice(0, 10)
-      const last8data = []
-      for (let i = 0; i < last9data.length - 1; i++) {
-        const next = last9data[ (i + 1) % last9data.length ]
-        last8data.push({
-          date: last9data[i].date,
-          value: last9data[i].stats[key] - next.stats[key]
-        })
-      }
-
-      return {
-        smooth: true,
-        fill: true,
-        showPoints: true,
-        data: last8data.reverse().map(e => ({
-          key,
-          date: e.date,
-          value: e.value
-        }))
-      }
-    }
-  }
-</script>

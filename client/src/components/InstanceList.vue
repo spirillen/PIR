@@ -1,93 +1,476 @@
 <template>
   <div>
-
-    <div class="top-text" v-html="topTextHtml"></div>
+    <div
+      class="top-text"
+      v-html="topTextHtml"
+    />
 
     <div class="row">
       <div class="col-12 mb-2">
-        <input v-model="searchTerm" type="text" class="form-control form-control-sm" placeholder="Search among instances">
+        <input
+          v-model="searchInput"
+          type="text"
+          class="form-control form-control-sm"
+          placeholder="Search among instances"
+        >
       </div>
-
-      <!-- TODO: implement selects
-      <div class="col-12 col-sm-3 mb-2">
-        <select class="custom-select custom-select-sm">
-          <option>Category</option>
-        </select>
-      </div>
-      <div class="col-12 col-sm-2 mb-2">
-        <select class="custom-select custom-select-sm">
-          <option>Language</option>
-        </select>
-      </div>
-      -->
     </div>
 
-    <vue-good-table
-      mode="remote"
-      :columns="columns"
-      :rows="rows"
-      :lineNumbers="false"
-      :totalRows="totalRecords"
+    <o-table
+      :data="rows"
+      :loading="loading"
 
-      :pagination-options="paginationOptions"
-      :search-options="{
-        enabled: true,
-        externalQuery: searchTerm
-      }"
+      aria-next-label="Next page"
+      aria-previous-label="Previous page"
+      aria-page-label="Page"
+      aria-current-label="Current page"
 
-      @on-search="onSearch"
-      @on-page-change="onPageChange"
-      @on-sort-change="onSortChange"
-      @on-per-page-change="onPerPageChange"
+      mobile-sort-class="mobile-sort"
 
-      styleClass="table table-stripped"
+      backend-sorting
+      :default-sort="sort.field"
+      :default-sort-direction="sort.direction"
+      @sort="onSortChange"
     >
-      <div slot="emptystate">
-        <span v-if="totalRecords === 0">No results.</span>
-        <span v-else>Loading...</span>
-      </div>
+      <o-table-column
+        v-for="column in columns"
+        v-slot="props"
+        :key="column.field"
+        :field="column.field"
+        :label="column.label"
+        :sortable="column.sortable"
+        :numeric="column.numeric"
+        :width="column.width"
+      >
+        <span
+          v-if="column.field === 'name'"
+          :title="getInstanceNameTitle(props.row)"
+        >{{ props.row.name }}</span>
 
-      <template slot="table-row" slot-scope="props">
-        <span v-if="props.column.field === 'name'" :title="getInstanceNameTitle(props.row)">{{ props.row.name }}</span>
+        <a
+          v-else-if="column.field === 'host'"
+          :href="getUrl(props.row.host)"
+          target="_blank"
+        >{{ props.row.host }}</a>
 
-        <a v-else-if="props.column.field === 'host'" :href="getUrl(props.row.host)" target="_blank">{{ props.row.host }}</a>
-
-        <div v-else-if="props.column.field === 'version'"  class="version">
+        <div
+          v-else-if="column.field === 'version'"
+          class="version"
+        >
           <code :title="props.row.version">{{ props.row.version }}</code>
         </div>
 
-        <div class="text-center" v-else-if="props.column.field === 'signupAllowed'">
-          <span class="check-mark" v-if="props.row.signupAllowed">&#x2714;</span>
+        <div v-else-if="column.field === 'signupAllowed'">
+          <span
+            v-if="props.row.signupAllowed"
+            class="check-mark"
+          >&#x2714;</span>
           <span v-else>&#x274C;</span>
         </div>
 
-        <div class="text-center" v-else-if="props.column.field === 'liveEnabled'">
-          <span class="check-mark" v-if="props.row.liveEnabled">&#x2714;</span>
+        <div v-else-if="column.field === 'liveEnabled'">
+          <span
+            v-if="props.row.liveEnabled"
+            class="check-mark"
+          >&#x2714;</span>
           <span v-else>&#x274C;</span>
-        </div>
-
-        <div class="text-center country-flag" v-else-if="props.column.field === 'country'" :title="props.row.country">
-          <country-flag v-if="props.row.country" :country="props.row.country"/>
         </div>
 
         <div
-          v-else-if="props.column.field === 'health'" class="icon-cell"
-          :title="'In recent days, the instance was available ' + props.row.health + '% of the time.'"
+          v-else-if="column.field === 'country'"
+          class="country-flag"
+          :title="props.row.country"
         >
-          <font-awesome-icon class="health-icon"
-                             :icon="getIcon(props.row.health)" :style="{ color: getIconColor(props.row.health) }"
-          ></font-awesome-icon>
+          <country-flag
+            v-if="props.row.country"
+            :country="props.row.country"
+          />
         </div>
 
-        <span v-else>
-          {{ props.formattedRow[props.column.field] }}
-        </span>
-      </template>
-    </vue-good-table>
+        <div
+          v-else-if="column.field === 'health'"
+          class="icon-cell health-icon"
+          :title="'In recent days, the instance was available ' + props.row.health + '% of the time.'"
+        >
+          <smile
+            v-if="getIconName(props.row.health) === 'smile'"
+            :style="{ fill: getIconColor(props.row.health) }"
+          />
+          <meh
+            v-if="getIconName(props.row.health) === 'meh'"
+            :style="{ fill: getIconColor(props.row.health) }"
+          />
+          <frown
+            v-if="getIconName(props.row.health) === 'frown'"
+            :style="{ fill: getIconColor(props.row.health) }"
+          />
+        </div>
+
+        <div v-else>
+          {{ formatNumber(props.row[column.field]) }}
+        </div>
+      </o-table-column>
+    </o-table>
+
+    <div class="below-table">
+      <div class="per-page">
+        <span>Rows per page</span>
+
+        <select
+          id="rows-per-page"
+          v-model.number="perPage"
+          name="rows-per-page"
+          @change="onPerPageChanged"
+        >
+          <option value="1">
+            1
+          </option>
+          <option value="10">
+            10
+          </option>
+          <option value="50">
+            50
+          </option>
+          <option value="100">
+            100
+          </option>
+        </select>
+      </div>
+
+      <div class="pagination">
+        <div
+          role="button"
+          class="previous"
+          :class="{ disabled: currentPage === 1 }"
+          @click="previousPage()"
+        >
+          <div class="chevron left" />
+          Prev
+        </div>
+
+        <div class="total">
+          {{ getFirstRowCount() }} - {{ getLastRowCount() }} of {{ totalRecords }}
+        </div>
+
+        <div
+          role="button"
+          class="next"
+          :class="{ disabled: currentPage === getLastPage() }"
+          @click="nextPage()"
+        >
+          Next
+          <div class="chevron right" />
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
+<script lang="ts">
+import Smile from '../icons/Smile.vue'
+import Frown from '../icons/Frown.vue'
+import Meh from '../icons/Meh.vue'
+import { Instance } from '../../../shared/models'
+import { getConfig } from '../shared/config'
+import { listInstances } from '../shared/instance-http'
+import { defineComponent } from 'vue'
+import { formatNumber } from '@/shared/utils'
+
+export default defineComponent({
+  components: {
+    smile: Smile,
+    frown: Frown,
+    meh: Meh
+  },
+
+  data () {
+    return {
+      columns: [
+        {
+          label: 'Name',
+          field: 'name',
+          sortable: true,
+          numeric: false
+        },
+        {
+          label: 'URL',
+          field: 'host',
+          sortable: true,
+          numeric: false
+        },
+        {
+          label: 'Version',
+          field: 'version',
+          sortable: true,
+          numeric: false
+        },
+        {
+          label: 'Following',
+          field: 'totalInstanceFollowing',
+          sortable: true,
+          numeric: true
+        },
+        {
+          label: 'Followers',
+          field: 'totalInstanceFollowers',
+          sortable: true,
+          numeric: true
+        },
+        {
+          label: 'Local videos',
+          field: 'totalLocalVideos',
+          sortable: true,
+          numeric: true
+        },
+        {
+          label: 'Total videos',
+          field: 'totalVideos',
+          sortable: true,
+          numeric: true
+        },
+        {
+          label: 'Users',
+          field: 'totalUsers',
+          sortable: true,
+          numeric: true
+        },
+        {
+          label: 'Signup',
+          field: 'signupAllowed',
+          type: 'boolean',
+          sortable: true,
+          numeric: false
+        },
+        {
+          label: 'Live',
+          field: 'liveEnabled',
+          type: 'boolean',
+          sortable: true,
+          numeric: false
+        },
+        {
+          label: 'Location',
+          field: 'country',
+          type: 'string',
+          sortable: true,
+          width: '40px',
+          numeric: false
+        },
+        {
+          label: 'Health',
+          field: 'health',
+          sortable: true,
+          width: '40px',
+          numeric: false
+        }
+      ],
+
+      loading: false,
+
+      rows: [] as Instance[],
+      totalRecords: null as number,
+      perPage: 10,
+      currentPage: 1,
+
+      paginationOptions: {
+        enabled: true,
+        perPage: this.perPage
+      },
+
+      topTextHtml: '',
+
+      search: '',
+      searchTimeout: null,
+
+      sort: {
+        field: 'createdAt',
+        direction: 'desc'
+      }
+    }
+  },
+
+  computed: {
+    searchInput: {
+      get (): string {
+        return this.search
+      },
+
+      set (val: string) {
+        if (this.searchTimeout) clearTimeout(this.searchTimeout)
+
+        this.searchTimeout = setTimeout(() => {
+          this.search = val
+
+          this.onSearchChanged()
+        }, 300)
+      }
+    }
+  },
+
+  async mounted () {
+    this.setTableFromQueryParams()
+
+    this.loadData()
+
+    const config = await getConfig()
+    this.topTextHtml = config.instanceClientWarning
+  },
+
+  methods: {
+
+    getUrl (host: string) {
+      return 'https://' + host
+    },
+
+    formatNumber (value: number) {
+      return formatNumber(value)
+    },
+
+    getIconName (health: number) {
+      if (health > 90) return 'smile'
+      if (health > 50) return 'meh'
+      return 'frown'
+    },
+
+    getIconColor (health: number) {
+      if (health > 98) return '#08cd36'
+      if (health > 90) return '#81c307'
+      if (health > 70) return '#cfb11b'
+      if (health > 50) return '#e67a3c'
+      if (health > 20) return '#e7563c'
+
+      return '#f44141'
+    },
+
+    getInstanceNameTitle (instance: Instance) {
+      return instance.name + '\nAdded on ' + new Date(instance.createdAt).toLocaleString()
+    },
+
+    getLastPage() {
+      return Math.ceil(this.totalRecords / this.perPage)
+    },
+
+    onPageChange (params: { currentPage: number }) {
+      this.currentPage = params.currentPage
+      this.setQueryParam('page', this.currentPage)
+      this.loadData()
+    },
+
+    onPerPageChanged () {
+      this.currentPage = 1
+      this.setQueryParam('page', this.currentPage)
+      this.loadData()
+    },
+
+    onSortChange (field: string, direction: 'asc' | 'desc') {
+      this.sort = {
+        field,
+        direction
+      }
+
+      this.setQueryParam('sort', this.buildSortString())
+
+      this.loadData()
+    },
+
+    onSearchChanged () {
+      this.setQueryParam('search', this.search)
+      this.loadData()
+    },
+
+    setQueryParam (name: string, value: string | number) {
+      let query = { ...this.$route.query }
+
+      if (value) query = Object.assign(query, { [name]: value })
+      else delete query[name]
+
+      this.$router.push({
+        path: this.$route.path,
+        query
+      })
+    },
+
+    setTableFromQueryParams () {
+      for (var key in this.$route.query){
+        if (key === 'sort') {
+          this.sort = this.parseSortString(this.$route.query[key] as string)
+        } else if (key === 'page') {
+          this.currentPage = +this.$route.query[key]
+        } else if (key === 'search') {
+          this.search = this.searchInput = this.$route.query[key] as string
+        }
+      }
+    },
+
+    previousPage () {
+      if (this.currentPage === 1) return
+
+      this.currentPage--
+      this.loadData()
+    },
+
+    nextPage () {
+      if(this.currentPage === this.getLastPage()) return
+
+      this.currentPage++
+      this.loadData()
+    },
+
+    getFirstRowCount () {
+      return Math.min((this.currentPage - 1) * this.perPage + 1, this.totalRecords)
+    },
+
+    getLastRowCount () {
+      return Math.min((this.currentPage + 1) * this.perPage - 1, this.totalRecords)
+    },
+
+    async loadData () {
+      this.loading = true
+
+      const response = await listInstances({
+        page: this.currentPage,
+        perPage: this.perPage,
+        sort: this.buildSortString(),
+        search: this.search
+      })
+
+      this.loading = false
+
+      this.rows = response.data
+      this.totalRecords = response.total
+    },
+
+    buildSortString () {
+      let sort = this.sort.direction === 'asc'
+        ? ''
+        : '-'
+
+      sort += this.sort.field
+
+      return sort
+    },
+
+    parseSortString (sort: string) {
+      const direction = sort.startsWith('-')
+        ? 'desc'
+        : 'asc'
+
+      const field = sort.replace(/^-/, '')
+
+      return {
+        field,
+        direction
+      }
+    }
+  }
+})
+</script>
+
 <style lang="scss">
+  table {
+    width: 100%;
+  }
+
   th {
     cursor: pointer;
   }
@@ -95,12 +478,18 @@
   td, th {
     font-size: 0.8em;
     vertical-align: middle !important;
+    border-top: 1px solid #dee2e6;
+    padding: 0.75em;
+
+    &:first-child {
+      padding-left: 0;
+    }
+
+    &:last-child {
+      padding-right: 0;
+      text-align: right;
+    }
   }
-
-  .emptystate { text-align: center; }
-
-  .text-end { text-align: end; }
-  .text-center { text-align: center; }
 
   .name, .host {
     max-width: 170px;
@@ -125,7 +514,8 @@
     text-align: center !important;
     vertical-align: middle !important;
 
-    .health-icon {
+    &.health-icon {
+      margin-left: auto;
       width: 20px !important;
       height: 20px !important;
     }
@@ -135,7 +525,6 @@
     max-height: 20px;
     display: flex;
     align-items: center;
-    justify-content: center;
   }
 
   .top-text {
@@ -148,219 +537,78 @@
     color: #e85d00;
   }
 
-  table th,
-  .vgt-wrap__footer {
-    border: none !important;
-    background: none !important;
+  .below-table {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #909399;
+    margin-top: 20px;
+  }
+
+  .per-page {
+
+    select {
+      margin-left: 10px;
+      background: transparent;
+      border: none;
+      color: #606266;
+      font-weight: bold;
+    }
+  }
+
+  .pagination {
+    display: flex;
+  }
+
+  .total {
+    margin: 0 10px;
+  }
+
+  .previous,
+  .next {
+    display: flex;
+    cursor: pointer;
+    font-weight: bold;
+    color: #606266;
+
+    &.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &:not(.disabled):hover {
+      opacity: 0.8;
+    }
+  }
+
+  .mobile-sort {
+    display: none;
+  }
+
+  .chevron {
+    border-radius: 15%;
+    position: relative;
+    margin: 0 8px;
+
+    &:after {
+      content: "";
+      position: absolute;
+      display: block;
+      left: 50%;
+      top: 50%;
+      margin-top: -6px;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+    }
+
+    &.left:after {
+      border-right: 6px solid #606266;
+      margin-left: -3px;
+    }
+
+    &.right:after {
+      border-left: 6px solid #606266;
+      margin-left: -3px;
+    }
   }
 </style>
-
-<script lang="ts">
-  import { Vue, Component } from 'vue-property-decorator'
-
-  import { Instance } from '../../../shared/models/instance.model'
-  import { getConfig } from '../shared/config'
-  import { listInstances } from '../shared/instance-http'
-  import faSmile from '@fortawesome/fontawesome-free-solid/faSmile'
-  import faMeh from '@fortawesome/fontawesome-free-solid/faMeh'
-  import faFrown from '@fortawesome/fontawesome-free-solid/faFrown'
-  import debounce from 'lodash/debounce'
-
-  @Component
-  export default class InstanceList extends Vue {
-    columns = [
-      {
-        label: 'Name',
-        field: 'name',
-        sortable: true,
-        tdClass: 'name'
-      },
-      {
-        label: 'URL',
-        field: 'host',
-        sortable: true,
-        tdClass: 'host'
-      },
-      {
-        label: 'Version',
-        field: 'version',
-        sortable: true,
-        tdClass: 'version'
-      },
-      {
-        label: 'Following',
-        field: 'totalInstanceFollowing',
-        sortable: true,
-        type: 'number'
-      },
-      {
-        label: 'Followers',
-        field: 'totalInstanceFollowers',
-        sortable: true,
-        type: 'number'
-      },
-      {
-        label: 'Local videos',
-        field: 'totalLocalVideos',
-        sortable: true,
-        type: 'number'
-      },
-      {
-        label: 'Total videos',
-        field: 'totalVideos',
-        sortable: true,
-        type: 'number'
-      },
-      {
-        label: 'Users',
-        field: 'totalUsers',
-        sortable: true,
-        type: 'number'
-      },
-      {
-        label: 'Signup',
-        field: 'signupAllowed',
-        type: 'boolean',
-        sortable: true
-      },
-      {
-        label: 'Live',
-        field: 'liveEnabled',
-        type: 'boolean',
-        sortable: true
-      },
-      {
-        label: 'Location',
-        field: 'country',
-        type: 'string',
-        sortable: true
-      },
-      {
-        label: 'Health',
-        field: 'health',
-        sortable: true,
-        type: 'number'
-      }
-    ]
-
-    rows: Instance[] = []
-    totalRecords: number | null = null
-
-    perPage = 10
-
-    searchTerm = ''
-    category: string
-
-    paginationOptions = {
-      enabled: true,
-      perPage: this.perPage
-    }
-
-    onSearch = debounce(this.onSearchImpl.bind(this), 500)
-
-    topTextHtml = ''
-
-    private search = ''
-    private sort = '-createdAt'
-    private currentPage = 1
-
-    async mounted () {
-      this.setTableFromQueryParams()
-
-      this.loadData()
-
-      const config = await getConfig()
-      this.topTextHtml = config.instanceClientWarning
-    }
-
-    getUrl (host: string) {
-      return 'https://' + host
-    }
-
-    getIcon (health: number) {
-      if (health > 90) return faSmile
-      if (health > 50) return faMeh
-      return faFrown
-    }
-
-    getIconColor (health: number) {
-      if (health > 98) return '#08cd36'
-      if (health > 90) return '#81c307'
-      if (health > 70) return '#cfb11b'
-      if (health > 50) return '#e67a3c'
-      if (health > 20) return '#e7563c'
-
-      return '#f44141'
-    }
-
-    getInstanceNameTitle (instance: Instance) {
-      return instance.name + '\nAdded on ' + new Date(instance.createdAt).toLocaleString()
-    }
-
-    onPageChange (params: { currentPage: number }) {
-      this.currentPage = params.currentPage
-      this.setQueryParam('page', this.currentPage)
-      this.loadData()
-    }
-
-    onPerPageChange (params: { currentPerPage: number }) {
-      this.perPage = params.currentPerPage
-      this.currentPage = 1
-      this.setQueryParam('page', this.currentPage)
-      this.loadData()
-    }
-
-    onSortChange (params: any) {
-      const newSort = params[0]
-
-      this.sort = newSort.type === 'asc' ? '' : '-'
-      this.sort += newSort.field
-
-      this.setQueryParam('sort', this.sort)
-
-      this.loadData()
-    }
-
-    private setQueryParam (name: string, value: string | number) {
-      let query = { ...this.$route.query }
-
-      if (value) query = Object.assign(query, { [name]: value })
-      else delete query[name]
-
-      this.$router.push({
-        path: this.$route.path,
-        query
-      })
-    }
-
-    private setTableFromQueryParams () {
-      for (var key in this.$route.query){
-        if (key === 'sort') {
-          this.sort = this.$route.query[key] as string
-        } else if (key === 'page') {
-          this.currentPage = +this.$route.query[key]
-        } else if (key === 'search') {
-          this.search = this.searchTerm = this.$route.query[key] as string
-        }
-      }
-    }
-
-    private onSearchImpl (params: { searchTerm: string }) {
-      this.search = params.searchTerm
-      this.setQueryParam('search', this.search)
-      this.loadData()
-    }
-
-    private async loadData () {
-      const response = await listInstances({
-        page: this.currentPage,
-        perPage: this.perPage,
-        sort: this.sort,
-        search: this.search
-      })
-
-      this.rows = response.data
-      this.totalRecords = response.total
-    }
-  }
-</script>

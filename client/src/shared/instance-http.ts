@@ -1,13 +1,10 @@
-import axios from 'axios'
 import { ResultList } from '@peertube/peertube-types'
-import { GlobalStatsHistory } from '../../../shared/models/global-stats-history'
-import { GlobalStats } from '../../../shared/models/global-stats.model'
-import { Instance } from '../../../shared/models/instance.model'
+import { GlobalStatsHistory, Instance } from '../../../shared/models'
 import { buildApiUrl } from './utils'
 
 const baseInstancePath = '/api/v1/instances'
 
-function listInstances (params: {
+function listInstances (options: {
   page: number
   perPage: number
   sort: string
@@ -15,44 +12,81 @@ function listInstances (params: {
   categoriesOr?: string[]
   languagesOr?: string[]
 }) {
-  const { search, categoriesOr, languagesOr } = params
-  const options = {
-    params: {
-      start: (params.page - 1) * params.perPage,
-      count: params.perPage,
-      sort: params.sort
-    }
+  const { page, perPage, sort, search, categoriesOr, languagesOr } = options
+
+  const params = {
+    start: ((page - 1) * perPage) + '',
+    count: perPage + '',
+    sort
   }
 
-  if (search) Object.assign(options.params, { search })
-  if (categoriesOr) Object.assign(options.params, { categoriesOr })
-  if (languagesOr) Object.assign(options.params, { languagesOr })
+  if (search) Object.assign(params, { search })
+  if (categoriesOr) Object.assign(params, { categoriesOr })
+  if (languagesOr) Object.assign(params, { languagesOr })
 
-  return axios.get<ResultList<Instance>>(buildApiUrl(baseInstancePath), options)
-    .then(res => res.data)
+  const url = new URL(buildApiUrl(baseInstancePath))
+  url.search = new URLSearchParams(params).toString()
+
+  return fetch(url.toString())
+    .then(handleErrors)
+    .then(res => res.json() as Promise<ResultList<Instance>>)
 }
 
 function addInstance (host: string) {
-  return axios.post(buildApiUrl(baseInstancePath), { host })
+  return fetch(buildApiUrl(baseInstancePath), {
+    method: 'POST' as const,
+    headers: {
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ host })
+  }).then(handleErrors)
 }
 
-function getInstanceStats (params: { beforeDate?: string } = {}) {
-  const options = { params }
+function getInstanceStats (options: { beforeDate?: string } = {}) {
+  const { beforeDate } = options
 
-  return axios.get<GlobalStats>(buildApiUrl(baseInstancePath) + '/stats', options)
-              .then(res => res.data)
+  const url = new URL(buildApiUrl(baseInstancePath) + '/stats')
+
+  if (beforeDate) {
+    url.search = new URLSearchParams({ beforeDate }).toString()
+  }
+
+  return fetch(url.toString())
+    .then(handleErrors)
 }
 
-function getGlobalStatsHistory (params: { beforeDate?: string } = {}) {
-  const options = { params }
+function getGlobalStatsHistory (options: { beforeDate?: string } = {}) {
+  const { beforeDate } = options
 
-  return axios.get<GlobalStatsHistory>(buildApiUrl(baseInstancePath) + '/stats-history', options)
-              .then(res => res.data)
+  const url = new URL(buildApiUrl(baseInstancePath) + '/stats-history')
+
+  if (beforeDate) {
+    url.search = new URLSearchParams({ beforeDate }).toString()
+  }
+
+  return fetch(url.toString())
+    .then(handleErrors)
+    .then(res => res.json() as Promise<GlobalStatsHistory>)
 }
+
+// ---------------------------------------------------------------------------
 
 export {
   listInstances,
   addInstance,
   getGlobalStatsHistory,
   getInstanceStats
+}
+
+// ---------------------------------------------------------------------------
+
+function handleErrors (response: Response) {
+  if (!response.ok) {
+    const err = new Error(response.statusText) as any
+    err.response = response
+
+    throw err
+  }
+
+  return response
 }

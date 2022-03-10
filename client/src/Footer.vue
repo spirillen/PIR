@@ -1,22 +1,30 @@
 <template>
   <footer>
     <div class="container">
-      <span v-html="footer" v-once></span> ·
-      <a target="_blank" href="https://framagit.org/framasoft/peertube/instances-peertube">
+      <span
+        v-once
+        v-html="footer"
+      /> ·
+      <a
+        target="_blank"
+        href="https://framagit.org/framasoft/peertube/instances-peertube"
+      >
         Hack this website!
       </a>
     </div>
   </footer>
 </template>
 
-<script>
-module.exports = {
+<script lang="ts">
+import { defineComponent } from 'vue'
+
+export default defineComponent({
   data() {
     return {
-      footer: process.env.VUE_APP_FOOTER
+      footer: import.meta.env.VITE_APP_FOOTER
     }
   }
-}
+})
 </script>
 
 <style scoped>
@@ -29,7 +37,7 @@ module.exports = {
     font-size: 0.7em;
     text-align: center;
   }
-  
+
   p {
     color: lightgreen;
     text-align: center;
