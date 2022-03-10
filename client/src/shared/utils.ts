@@ -1,7 +1,6 @@
 function buildApiUrl (path: string) {
   const normalizedPath = path.startsWith('/') ? path : '/' + path
 
-  console.log(import.meta.env)
   if (import.meta.env.PROD) return window.location.origin + normalizedPath
 
   return import.meta.env.VITE_APP_API_URL + normalizedPath

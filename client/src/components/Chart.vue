@@ -4,8 +4,20 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from 'vue'
-import Chart from 'chart.js/auto'
-import { ChartData, ChartConfiguration, TooltipItem } from 'chart.js'
+import {
+  Chart,
+  ChartData,
+  ChartConfiguration,
+  TooltipItem,
+  LineController,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Filler,
+  Tooltip,
+  Legend
+} from 'chart.js'
 import { formatBytes, formatNumber } from '@/shared/utils'
 
 export default defineComponent({
@@ -16,6 +28,8 @@ export default defineComponent({
   },
 
   mounted () {
+    Chart.register(LineController, CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend)
+
     const config: ChartConfiguration = {
       type: 'line' as const,
       data: this.data,

@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import InstanceAdd from '@/components/InstanceAdd.vue'
 import InstanceList from '@/components/InstanceList.vue'
-import InstanceStats from '@/components/InstanceStats.vue'
 
 export default createRouter({
   history: createWebHistory(),
@@ -23,7 +22,7 @@ export default createRouter({
     {
       path: '/instances/stats',
       name: 'Fediverse stats',
-      component: InstanceStats
+      component: () => import('./components/InstanceStats.vue')
     }
   ]
 })
