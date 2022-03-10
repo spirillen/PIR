@@ -19,6 +19,7 @@ export class RequestsScheduler {
     this.interval = setInterval(() => this.execute(), SCHEDULER_INTERVAL)
 
     this.execute()
+      .catch(err => logger.error({ err }, 'Error in request scheduler'))
   }
 
   disable () {

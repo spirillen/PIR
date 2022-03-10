@@ -18,7 +18,6 @@ function asyncMiddleware (fun: RequestPromiseHandler | RequestPromiseHandler[]) 
   }
 }
 
-
 // ---------------------------------------------------------------------------
 
 export {

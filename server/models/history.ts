@@ -80,7 +80,7 @@ export class HistoryModel extends Model {
   }
 
   static async getGlobalStats (beforeDate?: string) {
-    const createdBefore = beforeDate && `'${beforeDate}'::date`|| 'now()'
+    const createdBefore = beforeDate && `'${beforeDate}'::date` || 'now()'
 
     const query = 'SELECT ' +
       'DATE("history"."createdAt") as "date", ' +

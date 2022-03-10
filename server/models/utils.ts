@@ -13,7 +13,7 @@ function getSort (value: string, lastSort: string[] = [ 'id', 'ASC' ], mappingCo
     field = value
   }
 
-  if (mappingColumns && mappingColumns[field]) field = mappingColumns[field]
+  if (mappingColumns?.[field]) field = mappingColumns[field]
 
   return [ [ field, direction ], lastSort ] as any // FIXME: typings
 }

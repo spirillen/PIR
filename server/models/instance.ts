@@ -137,11 +137,11 @@ export class InstanceModel extends Model {
       where: { id }
     }
 
-    const categories = about && about.instance && Array.isArray(about.instance.categories)
+    const categories = about?.instance && Array.isArray(about.instance.categories)
       ? about.instance.categories
       : []
 
-    const languages = about && about.instance && Array.isArray(about.instance.languages)
+    const languages = about?.instance && Array.isArray(about.instance.languages)
       ? about.instance.languages
       : []
 
@@ -293,7 +293,7 @@ export class InstanceModel extends Model {
         config: {
           instance: {
             defaultNSFWPolicy: {
-              [ Op.any ]: options.nsfwPolicy
+              [Op.any]: options.nsfwPolicy
             }
           }
         }
@@ -313,7 +313,7 @@ export class InstanceModel extends Model {
     if (options.search) {
       whereAnd.push({
         host: {
-          [ Op.iLike ]: `%${options.search}%`
+          [Op.iLike]: `%${options.search}%`
         }
       })
     }
@@ -322,7 +322,7 @@ export class InstanceModel extends Model {
       whereAnd.push({
         languages: {
           // FIXME: typings
-          [ Op.overlap ]: options.languagesOr as any
+          [Op.overlap]: options.languagesOr as any
         }
       })
     }
@@ -331,19 +331,19 @@ export class InstanceModel extends Model {
       whereAnd.push({
         categories: {
           // FIXME: typings
-          [ Op.overlap ]: options.categoriesOr as any
+          [Op.overlap]: options.categoriesOr as any
         }
       })
     }
 
     if (options.minUserQuota) {
       whereAnd.push({
-        [ Op.or ]: [
+        [Op.or]: [
           {
             config: {
               user: {
                 videoQuota: {
-                  [ Op.gte ]: options.minUserQuota
+                  [Op.gte]: options.minUserQuota
                 }
               }
             }
@@ -352,7 +352,7 @@ export class InstanceModel extends Model {
             config: {
               user: {
                 videoQuota: {
-                  [ Op.eq ]: -1
+                  [Op.eq]: -1
                 }
               }
             }

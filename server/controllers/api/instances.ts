@@ -107,10 +107,10 @@ async function createInstanceRetryWrapper (req: express.Request, res: express.Re
 }
 
 async function createInstance (options: {
-  host: string,
-  config: ServerConfig,
-  stats: ServerStats,
-  about: About,
+  host: string
+  config: ServerConfig
+  stats: ServerStats
+  about: About
   connectivityStats: InstanceConnectivityStats
 }) {
   const { host, config, stats, about, connectivityStats } = options

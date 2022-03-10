@@ -41,8 +41,6 @@ async function initDatabaseModels (silent: boolean) {
   ])
 
   if (!silent) logger.info('Database %s is ready.', dbname)
-
-  return
 }
 
 // ---------------------------------------------------------------------------

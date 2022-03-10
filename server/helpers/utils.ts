@@ -38,7 +38,7 @@ function _faultTolerantResolve (address, rrtype, cb) {
 }
 
 interface FormattableToJSON {
-  toFormattedJSON ()
+  toFormattedJSON: () => any
 }
 
 function getFormattedObjects<U, T extends FormattableToJSON> (objects: T[], objectsTotal: number) {

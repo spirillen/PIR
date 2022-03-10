@@ -31,11 +31,11 @@ async function fetchInstanceStats (host: string) {
 
   const ipv4Addresses = await faultTolerantResolve(host, 'A')
   const ipv6Addresses = await faultTolerantResolve(host, 'AAAA')
-  const addresses = [...ipv4Addresses, ...ipv6Addresses]
+  const addresses = [ ...ipv4Addresses, ...ipv6Addresses ]
 
   const supportsIPv6 = ipv6Addresses.length > 0
-  const country = (addresses.length > 0) ?
-    (await countryLookup(addresses[0])).country.iso_code // lookup does a country lookup on a local geoip db downloaded on first use
+  const country = (addresses.length > 0)
+    ? (await countryLookup(addresses[0])).country.iso_code // lookup does a country lookup on a local geoip db downloaded on first use
     : undefined
 
   return {

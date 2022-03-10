@@ -2,7 +2,7 @@ import { downloadDbs, open, GeoIpDbName } from 'geolite2-redist'
 import maxmind, { CountryResponse, Reader } from 'maxmind'
 import { logger } from '../helpers/logger.js'
 
-let _countryLookup: Promise<Reader<CountryResponse>> = undefined
+let _countryLookup: Promise<Reader<CountryResponse>>
 
 function getLookup () {
   if (_countryLookup) return _countryLookup
