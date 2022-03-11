@@ -95,7 +95,8 @@ export default defineComponent({
             data: [
               {
                 key: 'totalInstances',
-                label: 'Instances'
+                label: 'Instances',
+                yAxis: 'left' as const
               }
             ],
           }
@@ -110,11 +111,13 @@ export default defineComponent({
             data: [
               {
                 key: 'totalUsers',
-                label: 'Users'
+                label: 'Users',
+                yAxis: 'left' as const
               },
               {
                 key: 'totalMonthlyActiveUsers',
-                label: 'Active users'
+                label: 'Active users',
+                yAxis: 'left' as const
               }
             ],
           }
@@ -129,7 +132,8 @@ export default defineComponent({
             data: [
               {
                 key: 'totalVideoComments',
-                label: 'Comments'
+                label: 'Comments',
+                yAxis: 'left' as const
               }
             ],
           }
@@ -144,7 +148,8 @@ export default defineComponent({
             data: [
               {
                 key: 'totalVideos',
-                label: 'Videos'
+                label: 'Videos',
+                yAxis: 'left' as const
               }
             ],
           }
@@ -159,7 +164,8 @@ export default defineComponent({
             data: [
               {
                 key: 'totalVideoViews',
-                label: 'Views'
+                label: 'Views',
+                yAxis: 'left' as const
               }
             ],
           }
@@ -174,7 +180,8 @@ export default defineComponent({
             data: [
               {
                 key: 'totalVideoFilesSize',
-                label: 'Video files size'
+                label: 'Video files size',
+                yAxis: 'left' as const
               }
             ],
           }
@@ -222,7 +229,7 @@ export default defineComponent({
       }
     },
 
-    getDatasetAndLabels (graphData: { key: string, label: string }[]): ChartData<'line'> {
+    getDatasetAndLabels (graphData: { key: string, label: string, yAxis?: 'left' | 'right' }[]): ChartData<'line'> {
       // Compute difference with the previous days
       const lastHistory = this.statsHistory?.data?.slice(0, 90).reverse()
       const labels: string[] = []
@@ -247,10 +254,16 @@ export default defineComponent({
           borderWidth: 2,
           cubicInterpolationMode: 'monotone',
           pointRadius: 0,
-          fill: true,
           data: [],
+          fill: i === graphData.length - 1
+            ? 'origin'
+            : i + 1,
 
           ...colors[i]
+        }
+
+        if (data.yAxis === 'right') {
+          Object.assign(dataset, { yAxisID: 'y-right' })
         }
 
         for (let dataHistory of lastHistory) {

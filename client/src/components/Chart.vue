@@ -16,7 +16,8 @@ import {
   LineElement,
   Filler,
   Tooltip,
-  Legend
+  Legend,
+ChartDataset
 } from 'chart.js'
 import { formatBytes, formatNumber } from '@/shared/utils'
 
@@ -29,6 +30,9 @@ export default defineComponent({
 
   mounted () {
     Chart.register(LineController, CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend)
+
+    const yLeftDataset = this.data.datasets.find(d => d.yAxisID !== 'y-right')
+    if (!yLeftDataset) throw new Error('Needs a left dataset')
 
     const config: ChartConfiguration = {
       type: 'line' as const,
@@ -61,21 +65,14 @@ export default defineComponent({
           x: {
             display: true
           },
-          y: {
-            min: 0,
-            max: this.getMax(),
-            ticks: {
-              callback: (value: number) => {
-                if (this.type === 'bytes') {
-                  return formatBytes(value)
-                }
-
-                return formatNumber(value)
-              }
-            }
-          }
+          y: this.buildYAxis(yLeftDataset)
         }
       }
+    }
+
+    const yRightDataset = this.data.datasets.find(d => d.yAxisID === 'y-right')
+    if (yRightDataset) {
+      config.options.scales['y-right'] = this.buildYAxis(yRightDataset, 'right')
     }
 
     new Chart(
@@ -85,8 +82,25 @@ export default defineComponent({
   },
 
   methods: {
-    getMax () {
-      const max = Math.max(...this.data.datasets[0].data as number[])
+    buildYAxis (dataset: ChartDataset<'line'>, position?: string) {
+      return {
+        min: 0,
+        max: this.getYMax(dataset),
+        position,
+        ticks: {
+          callback: (value: number) => {
+            if (this.type === 'bytes') {
+              return formatBytes(value)
+            }
+
+            return formatNumber(value)
+          }
+        }
+      }
+    },
+
+    getYMax (dataset: ChartDataset<'line'>) {
+      const max = Math.max(...dataset.data as number[])
 
       return max * 1.4
     }
