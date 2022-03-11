@@ -195,7 +195,7 @@ export class InstanceModel extends Model {
       'SUM((stats->>\'totalWeeklyActiveUsers\')::integer) as "totalWeeklyActiveUsers", ' +
       'SUM((stats->>\'totalMonthlyActiveUsers\')::integer) as "totalMonthlyActiveUsers" ' +
       'FROM "instance" ' +
-      'WHERE blacklisted IS FALSE'
+      'WHERE blacklisted IS FALSE AND "createdAt" > now() - interval \'180 day\''
 
     const queryVersions = 'SELECT ' +
       '(config->>\'serverVersion\') as "serverVersion", ' +
