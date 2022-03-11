@@ -97,9 +97,9 @@ export class HistoryModel extends Model {
       'INNER JOIN "instance" ON "history"."instanceId" = "instance"."id" ' +
       'WHERE "instance"."blacklisted" IS FALSE ' +
         `AND "history"."createdAt" < ${createdBefore} ` +
+        `AND "history"."createdAt" > ${createdBefore} - interval '${MAX_HISTORY_SIZE} day' ` +
       'GROUP BY DATE("history"."createdAt") ' +
-      'ORDER BY DATE("history"."createdAt") DESC ' +
-      'LIMIT ' + MAX_HISTORY_SIZE
+      'ORDER BY DATE("history"."createdAt") DESC'
 
     return InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT })
                         .then((results: any[]) => results.map(res => ({
