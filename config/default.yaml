@@ -17,5 +17,6 @@ log:
   level: 'debug' # debug/info/warning/error
 
 instance:
+  report-url: 'mailto:abuse@example.com'
   client-warning: >
     This is a warning

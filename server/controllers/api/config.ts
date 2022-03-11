@@ -16,6 +16,7 @@ export { configRouter }
 
 async function getConfig (req: express.Request, res: express.Response) {
   return res.json({
-    instanceClientWarning: CONFIG.INSTANCE.CLIENT_WARNING
+    instanceClientWarning: CONFIG.INSTANCE.CLIENT_WARNING,
+    reportUrl: CONFIG.INSTANCE.REPORT_URL
   } as ServerConfig)
 }

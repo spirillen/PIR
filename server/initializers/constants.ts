@@ -24,6 +24,7 @@ const CONFIG = {
     LEVEL: config.get<string>('log.level')
   },
   INSTANCE: {
+    REPORT_URL: config.get<string>('instance.report-url'),
     CLIENT_WARNING: config.get<string>('instance.client-warning')
   }
 }

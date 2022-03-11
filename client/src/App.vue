@@ -60,7 +60,7 @@
               <li class="nav-item">
                 <a
                   class="nav-link"
-                  href="mailto:rt+abuse-peertube@framasoft.org"
+                  :href="reportUrl"
                   target="_blank"
                 >Report an instance</a>
               </li>
@@ -82,6 +82,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import Footer from './Footer.vue'
+import { getConfig } from './shared/config'
 
 export default defineComponent({
   components: {
@@ -90,8 +91,15 @@ export default defineComponent({
 
   data () {
     return {
-      title: import.meta.env.VITE_APP_TITLE
+      title: import.meta.env.VITE_APP_TITLE,
+      reportUrl: ''
     }
+  },
+
+  async mounted () {
+    const config = await getConfig()
+
+    this.reportUrl = config.reportUrl
   }
 })
 </script>
