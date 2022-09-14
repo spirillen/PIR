@@ -1,4 +1,5 @@
 import * as express from 'express'
+import { globalStatsValidator } from '../../middlewares/validators/stats.js'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { GlobalStats, GlobalStatsHistory, InstanceConnectivityStats, InstanceStatsHistory } from '../../../shared/models/index.js'
 import { retryTransactionWrapper } from '../../helpers/database-utils.js'
@@ -43,10 +44,11 @@ instancesRouter.get('/',
 
 instancesRouter.get('/:host/stats-history',
   instanceGetValidator,
-  getInstanceStatsHistory
+  asyncMiddleware(getInstanceStatsHistory)
 )
 
 instancesRouter.get('/stats',
+  globalStatsValidator,
   asyncMiddleware(getGlobalStats)
 )
 
@@ -173,7 +175,7 @@ async function listInstanceHosts (req: express.Request, res: express.Response) {
 }
 
 async function getGlobalStats (req: express.Request, res: express.Response) {
-  const data: GlobalStats = await InstanceModel.getStats()
+  const data: GlobalStats = await InstanceModel.getStats({ includeAll: req.query.includeAll })
 
   return res.json(data)
 }
@@ -192,7 +194,9 @@ async function getInstanceStatsHistory (req: express.Request, res: express.Respo
 
 async function getGlobalStatsHistory (req: express.Request, res: express.Response) {
   const beforeDate = req.query.beforeDate
-  const rows = await HistoryModel.getGlobalStats(beforeDate)
+  const includeAll = req.query.includeAll
+
+  const rows = await HistoryModel.getGlobalStatsHistory({ beforeDate, includeAll })
 
   const result: GlobalStatsHistory = {
     data: rows

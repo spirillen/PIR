@@ -79,8 +79,17 @@ export class HistoryModel extends Model {
     return HistoryModel.findAll(query)
   }
 
-  static async getGlobalStats (beforeDate?: string) {
+  static async getGlobalStatsHistory (options: {
+    beforeDate?: string
+    includeAll?: boolean
+  }) {
+    const { beforeDate, includeAll } = options
+
     const createdBefore = beforeDate && `'${beforeDate}'::date` || 'now()'
+
+    const blacklisted = includeAll === true
+      ? ''
+      : '"instance"."blacklisted" IS FALSE AND'
 
     const query = 'SELECT ' +
       'DATE("history"."createdAt") as "date", ' +
@@ -95,8 +104,8 @@ export class HistoryModel extends Model {
       'SUM(("history".stats->>\'totalMonthlyActiveUsers\')::integer) as "totalMonthlyActiveUsers" ' +
       'FROM "history" ' +
       'INNER JOIN "instance" ON "history"."instanceId" = "instance"."id" ' +
-      'WHERE "instance"."blacklisted" IS FALSE ' +
-        `AND "history"."createdAt" < ${createdBefore} ` +
+      `WHERE ${blacklisted} ` +
+        `"history"."createdAt" < ${createdBefore} ` +
         `AND "history"."createdAt" > ${createdBefore} - interval '${MAX_HISTORY_SIZE} day' ` +
       'GROUP BY DATE("history"."createdAt") ' +
       'ORDER BY DATE("history"."createdAt") DESC'

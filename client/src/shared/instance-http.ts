@@ -42,27 +42,23 @@ function addInstance (host: string) {
   }).then(handleErrors)
 }
 
-function getInstanceStats (options: { beforeDate?: string } = {}) {
-  const { beforeDate } = options
-
+function getInstanceStats (options: {
+  beforeDate?: string
+  includeAll?: boolean
+ } = {}) {
   const url = new URL(buildApiUrl(baseInstancePath) + '/stats')
-
-  if (beforeDate) {
-    url.search = new URLSearchParams({ beforeDate }).toString()
-  }
+  assignStatsSearch({ url, ...options })
 
   return fetch(url.toString())
     .then(handleErrors)
 }
 
-function getGlobalStatsHistory (options: { beforeDate?: string } = {}) {
-  const { beforeDate } = options
-
+function getGlobalStatsHistory (options: {
+  beforeDate?: string
+  includeAll?: boolean
+ } = {}) {
   const url = new URL(buildApiUrl(baseInstancePath) + '/stats-history')
-
-  if (beforeDate) {
-    url.search = new URLSearchParams({ beforeDate }).toString()
-  }
+  assignStatsSearch({ url, ...options })
 
   return fetch(url.toString())
     .then(handleErrors)
@@ -89,4 +85,21 @@ function handleErrors (response: Response) {
   }
 
   return response
+}
+
+function assignStatsSearch (options: {
+  url: URL
+
+  beforeDate?: string
+  includeAll?: boolean
+}) {
+  const { url, beforeDate, includeAll } = options
+
+  const urlSearchOptions = {}
+  if (beforeDate) Object.assign(urlSearchOptions, { beforeDate })
+  if (includeAll !== undefined) Object.assign(urlSearchOptions, { includeAll: includeAll + '' })
+
+  if (Object.keys(urlSearchOptions).length !== 0) {
+    url.search = new URLSearchParams(urlSearchOptions).toString()
+  }
 }

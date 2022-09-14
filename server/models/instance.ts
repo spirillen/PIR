@@ -123,10 +123,7 @@ export class InstanceModel extends Model {
 
   static listHostsWithId () {
     const query = {
-      attributes: [ 'id', 'host' ],
-      where: {
-        blacklisted: false
-      }
+      attributes: [ 'id', 'host' ]
     }
 
     return InstanceModel.findAll(query)
@@ -183,7 +180,15 @@ export class InstanceModel extends Model {
     }
   }
 
-  static async getStats () {
+  static async getStats (options: {
+    includeAll?: boolean
+  }) {
+    const { includeAll } = options
+
+    const where = includeAll === true
+      ? ''
+      : 'WHERE blacklisted IS FALSE'
+
     const queryStats = 'SELECT ' +
       'COUNT(*) as "totalInstances", ' +
       'SUM((stats->>\'totalUsers\')::integer) as "totalUsers", ' +
@@ -195,13 +200,13 @@ export class InstanceModel extends Model {
       'SUM((stats->>\'totalWeeklyActiveUsers\')::integer) as "totalWeeklyActiveUsers", ' +
       'SUM((stats->>\'totalMonthlyActiveUsers\')::integer) as "totalMonthlyActiveUsers" ' +
       'FROM "instance" ' +
-      'WHERE blacklisted IS FALSE'
+      `${where}`
 
     const queryVersions = 'SELECT ' +
       '(config->>\'serverVersion\') as "serverVersion", ' +
       'COUNT(*) as "total" ' +
       'FROM "instance" ' +
-      'WHERE blacklisted IS FALSE ' +
+      `${where} ` +
       'GROUP BY (config->>\'serverVersion\')'
 
     const queryPlugins = 'WITH "pluginConfig" AS ' +

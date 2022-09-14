@@ -62,9 +62,8 @@
 <script lang="ts">
 import { GlobalStats, GlobalStatsHistory } from '../../../shared/models'
 import { getGlobalStatsHistory } from '../shared/instance-http'
-import { defineComponent, watch } from 'vue'
+import { defineComponent } from 'vue'
 import Chart from '@/components/Chart.vue'
-import { useRoute } from 'vue-router'
 import { formatBytes, formatNumber } from '@/shared/utils'
 import { ChartDataset, ChartData } from 'chart.js'
 
@@ -191,19 +190,10 @@ export default defineComponent({
   },
 
   mounted () {
-    this.getStats(this.$route?.query?.beforeDate as string)
-
-    const route = useRoute()
-
-    watch(
-      () => route.query,
-      to => {
-        const newBeforeDate = to.beforeDate as string
-
-        if (newBeforeDate !== this.beforeDate) this.getStats(newBeforeDate)
-        this.beforeDate = newBeforeDate
-      }
-    )
+    this.getStats({
+      beforeDate: this.$route?.query?.beforeDate as string,
+      includeAll: this.$route?.query?.includeAll === 'true'
+    })
   },
 
   methods: {
@@ -211,9 +201,15 @@ export default defineComponent({
     formatBytes: (value: number, decimals = 0) => formatBytes(value, decimals),
     formatDate: (value: string) => new Date(value).toLocaleDateString(),
 
-    async getStats (beforeDate?: string) {
+    async getStats (options: {
+      beforeDate?: string
+      includeAll?: boolean
+    }) {
+      const { beforeDate, includeAll } = options
+
       this.beforeDate = beforeDate || this.beforeDate
-      const statsHistory = await getGlobalStatsHistory({ beforeDate })
+
+      const statsHistory = await getGlobalStatsHistory({ beforeDate, includeAll })
 
       if (statsHistory.data.length === 0) {
         this.statsHistory = this.stats = this.statsWeek = null
