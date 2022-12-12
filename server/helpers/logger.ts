@@ -1,4 +1,4 @@
-import Pino from 'pino'
+import { pino as Pino } from 'pino'
 import { CONFIG } from '../initializers/constants.js'
 
 const pino = Pino({

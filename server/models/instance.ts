@@ -1,4 +1,4 @@
-import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
+import { Attributes, FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { Instance, InstanceConnectivityStats, InstanceFilters, InstanceHost } from '../../shared/models/index.js'
@@ -16,7 +16,7 @@ import { getSort, throwIfNotValid } from './utils.js'
     }
   ]
 })
-export class InstanceModel extends Model {
+export class InstanceModel extends Model<Partial<InstanceModel>> {
 
   @AllowNull(false)
   @Is('Host', value => throwIfNotValid(value, isHostValid, 'valid host'))

@@ -15,7 +15,7 @@ import { InstanceModel } from './instance.js'
     }
   ]
 })
-export class HistoryModel extends Model {
+export class HistoryModel extends Model<Partial<HistoryModel>> {
 
   @AllowNull(false)
   @Column(DataType.JSONB)
