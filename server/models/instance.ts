@@ -1,7 +1,7 @@
 import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
-import { Instance, InstanceConnectivityStats, InstanceFilters, InstanceHost } from '../../shared/models/index.js'
+import { Instance, InstanceConnectivityStats, InstanceFilters, InstanceCustomizations, InstanceHost } from '../../shared/models/index.js'
 import { isHostValid } from '../helpers/custom-validators/instances.js'
 import { logger } from '../helpers/logger.js'
 import { INSTANCE_SCORE } from '../initializers/constants.js'
@@ -56,6 +56,10 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
   @Column(DataType.ARRAY(DataType.TEXT))
   languages: string[]
 
+  @AllowNull(true)
+  @Column
+  customizations: InstanceCustomizations
+
   @AllowNull(false)
   @Default(false)
   @Column
@@ -96,6 +100,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
 
   static listForHostsApi (options: InstanceFilters & { since?: string }) {
     const whereAnd = InstanceModel.buildWhereFilters(options)
+
     if (options.since !== undefined) {
       whereAnd.push({
         createdAt: {
@@ -129,10 +134,14 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
     return InstanceModel.findAll(query)
   }
 
-  static updateConfigAndStatsAndAbout (id: number, config: any, stats: any, about: About, connectivityStats: any) {
-    const options = {
-      where: { id }
-    }
+  static updateInstance (options: {
+    id: number
+    config: ServerConfig
+    stats: ServerStats
+    about: About
+    connectivityStats: any
+  }) {
+    const { id, config, stats, about, connectivityStats } = options
 
     const categories = about?.instance && Array.isArray(about.instance.categories)
       ? about.instance.categories
@@ -142,14 +151,41 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       ? about.instance.languages
       : []
 
+    let customizations = InstanceCustomizations.NONE
+
+    if (config?.instance?.name && config.instance.name !== 'PeerTube') {
+      customizations |= InstanceCustomizations.NAME
+    }
+
+    if (
+      config?.instance?.shortDescription &&
+      // eslint-disable-next-line max-len
+      config.instance.shortDescription !== 'PeerTube, an ActivityPub-federated video streaming platform using P2P directly in your web browser.'
+    ) {
+      customizations |= InstanceCustomizations.SHORT_DESCRIPTION
+    }
+
+    if (about?.instance?.description && about.instance.description !== 'Welcome to this PeerTube instance!') {
+      customizations |= InstanceCustomizations.DESCRIPTION
+    }
+
+    if (about?.instance?.terms && about.instance.terms !== 'No terms for now.') {
+      customizations |= InstanceCustomizations.TERMS
+    }
+
+    if (config?.homepage?.enabled) {
+      customizations |= InstanceCustomizations.HOMEPAGE
+    }
+
     return InstanceModel.update({
       config,
       stats,
       about,
       categories,
       languages,
-      connectivityStats
-    }, options)
+      connectivityStats,
+      customizations
+    }, { where: { id } })
   }
 
   static async removeBadInstances () {
@@ -364,6 +400,12 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
           }
         ]
       })
+    }
+
+    if (options.customizations) {
+      const escapedCustomizations = InstanceModel.sequelize.escape(options.customizations)
+
+      whereAnd.push(literal(`"customizations" & ${escapedCustomizations} = ${escapedCustomizations}`))
     }
 
     return whereAnd

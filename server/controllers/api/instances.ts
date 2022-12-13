@@ -3,7 +3,7 @@ import { globalStatsValidator } from '../../middlewares/validators/stats.js'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { GlobalStats, GlobalStatsHistory, InstanceConnectivityStats, InstanceStatsHistory } from '../../../shared/models/index.js'
 import { retryTransactionWrapper } from '../../helpers/database-utils.js'
-import { getConfigAndStatsAndAboutInstance } from '../../helpers/instance-requests.js'
+import { fetchInstance } from '../../helpers/instance-requests.js'
 import { logger } from '../../helpers/logger.js'
 import { getFormattedObjects } from '../../helpers/utils.js'
 import { asyncMiddleware } from '../../middlewares/async.js'
@@ -79,7 +79,7 @@ async function createInstanceRetryWrapper (req: express.Request, res: express.Re
   let connectivityStats: InstanceConnectivityStats
 
   try {
-    const res = await getConfigAndStatsAndAboutInstance(host)
+    const res = await fetchInstance(host)
     config = res.config
     stats = res.stats
     about = res.about
@@ -142,7 +142,8 @@ async function listInstances (req: express.Request, res: express.Response) {
     categoriesOr: req.query.categoriesOr,
     languagesOr: req.query.languagesOr,
     liveEnabled: req.query.liveEnabled,
-    minUserQuota: req.query.minUserQuota
+    minUserQuota: req.query.minUserQuota,
+    customizations: req.query.customizations
   }
 
   const resultList = await InstanceModel.listForApi(options)
@@ -163,6 +164,7 @@ async function listInstanceHosts (req: express.Request, res: express.Response) {
     languagesOr: req.query.languagesOr,
     minUserQuota: req.query.minUserQuota,
     liveEnabled: req.query.liveEnabled,
+    customizations: req.query.customizations,
     since: req.query.since
   }
 

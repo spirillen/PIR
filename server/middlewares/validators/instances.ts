@@ -6,12 +6,14 @@ import { InstanceModel } from '../../models/instance.js'
 import { areValidationErrors } from './utils.js'
 
 const instancesListValidator = [
-  query('signup').optional().isBoolean().withMessage('Should have a valid signup filter'),
-  query('healthy').optional().isBoolean().withMessage('Should have a valid healthy filter'),
-  query('nsfwPolicy').optional().isArray().withMessage('Should have a valid nsfwPolicy filter'),
-  query('languages').optional().isArray().withMessage('Should have a valid languages filter'),
-  query('categories').optional().isArray().withMessage('Should have a valid categories filter'),
-  query('minUserQuota').optional().isInt().toInt().withMessage('Should have a valid min user quota'),
+  query('signup').optional().isBoolean(),
+  query('healthy').optional().isBoolean(),
+  query('nsfwPolicy').optional().isArray(),
+  query('languages').optional().isArray(),
+  query('categories').optional().isArray(),
+  query('minUserQuota').optional().isInt().toInt(),
+
+  query('customizations').optional().isInt().toInt(),
 
   (req: express.Request, res: express.Response, next: express.NextFunction) => {
     logger.debug({ parameters: req.query }, 'Checking instances list parameters')

@@ -1,5 +1,5 @@
 import Bluebird from 'bluebird'
-import { getConfigAndStatsAndAboutInstance } from '../helpers/instance-requests.js'
+import { fetchInstance } from '../helpers/instance-requests.js'
 import { logger } from '../helpers/logger.js'
 import { CONCURRENCY_REQUESTS, SCHEDULER_INTERVAL } from '../initializers/constants.js'
 import { HistoryModel } from '../models/history.js'
@@ -38,10 +38,11 @@ export class RequestsScheduler {
     const goodInstances: number[] = []
 
     const instances = await InstanceModel.listHostsWithId()
+
     await Bluebird.map(instances, async instance => {
       try {
-        const { config, stats, about, connectivityStats } = await getConfigAndStatsAndAboutInstance(instance.host)
-        await InstanceModel.updateConfigAndStatsAndAbout(instance.id, config, stats, about, connectivityStats)
+        const { config, stats, about, connectivityStats } = await fetchInstance(instance.host)
+        await InstanceModel.updateInstance({ id: instance.id, config, stats, about, connectivityStats })
         await HistoryModel.addEntryIfNeeded(instance.id, stats)
 
         goodInstances.push(instance.id)

@@ -47,7 +47,7 @@ async function fetchInstanceStats (host: string) {
   }
 }
 
-async function getConfigAndStatsAndAboutInstance (host: string) {
+async function fetchInstance (host: string) {
   const config = await fetchInstanceConfig(host)
   const about = await fetchInstanceAbout(host)
   const { stats, connectivityStats } = await fetchInstanceStats(host)
@@ -62,7 +62,7 @@ async function getConfigAndStatsAndAboutInstance (host: string) {
 // ---------------------------------------------------------------------------
 
 export {
-  getConfigAndStatsAndAboutInstance,
+  fetchInstance,
   fetchInstanceConfig,
   fetchInstanceStats,
   fetchInstanceAbout

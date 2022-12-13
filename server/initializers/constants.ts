@@ -45,7 +45,8 @@ const SORTABLE_COLUMNS = {
     'signupAllowed',
     'liveEnabled',
     'version',
-    'country'
+    'country',
+    'customizations'
   ],
 
   INSTANCE_HOSTS: [ 'createdAt', 'host' ]
