@@ -1,68 +1,35 @@
 <template>
   <div>
     <header>
-      <nav class="navbar navbar-expand-lg navbar-light bg-light">
+      <nav class="navbar navbar-expand-lg">
         <div class="container">
-          <router-link
-            class="navbar-brand"
-            to="/"
-          >
+          <router-link class="navbar-brand" to="/">
             <span>{{ title }}</span>
           </router-link>
 
           <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
+            class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#nav-collapse" aria-controls="nav-collapse" aria-expanded="false" aria-label="Toggle navigation"
           >
-            <span class="navbar-toggler-icon" />
+            <span class="navbar-toggler-icon"></span>
           </button>
 
-          <div
-            id="navbarSupportedContent"
-            class="collapse navbar-collapse"
-          >
+          <div id="nav-collapse" class="collapse navbar-collapse">
             <ul class="navbar-nav ms-auto">
               <li class="nav-item">
-                <router-link
-                  class="nav-link"
-                  to="/instances"
-                  exact
-                >
-                  Instances
-                </router-link>
+                <router-link class="nav-link" to="/instances" exact>Instances</router-link>
               </li>
 
               <li class="nav-item">
-                <router-link
-                  class="nav-link"
-                  to="/instances/stats"
-                  exact
-                >
-                  Statistics
-                </router-link>
+                <router-link class="nav-link" to="/instances/stats" exact>Statistics</router-link>
               </li>
 
               <li class="nav-item">
-                <router-link
-                  class="nav-link"
-                  to="/instances/add"
-                  exact
-                >
-                  Add
-                </router-link>
+                <router-link class="nav-link" to="/instances/add" exact>Add</router-link>
               </li>
 
               <li class="nav-item">
-                <a
-                  class="nav-link"
-                  :href="reportUrl"
-                  target="_blank"
-                >Report an instance</a>
+                <a class="nav-link" :href="reportUrl" target="_blank">Report an instance</a>
               </li>
             </ul>
           </div>
@@ -70,10 +37,7 @@
       </nav>
     </header>
 
-    <router-view
-      id="main-container"
-      class="container"
-    />
+    <router-view id="main-container" class="container" />
 
     <custom-footer />
   </div>
@@ -100,6 +64,9 @@ export default defineComponent({
     const config = await getConfig()
 
     this.reportUrl = config.reportUrl
+
+    import('bootstrap/js/dist/collapse')
+      .then(Collapse => new Collapse.default(this.$el.querySelector('.collapse'), { toggle: false }))
   }
 })
 </script>
