@@ -285,7 +285,11 @@ export default defineComponent({
       sort: {
         field: 'createdAt',
         direction: 'desc'
-      }
+      },
+
+      categoriesOr: undefined,
+      languagesOr: undefined,
+      customizations: undefined
     }
   },
 
@@ -308,7 +312,7 @@ export default defineComponent({
   },
 
   async mounted () {
-    this.setTableFromQueryParams()
+    this.loadQueryParams()
 
     this.loadData()
 
@@ -390,14 +394,32 @@ export default defineComponent({
       })
     },
 
-    setTableFromQueryParams () {
+    loadQueryParams () {
       for (var key in this.$route.query){
-        if (key === 'sort') {
-          this.sort = this.parseSortString(this.$route.query[key] as string)
-        } else if (key === 'page') {
-          this.currentPage = +this.$route.query[key]
-        } else if (key === 'search') {
-          this.search = this.searchInput = this.$route.query[key] as string
+        switch (key) {
+          case 'sort':
+            this.sort = this.parseSortString(this.$route.query[key] as string)
+            break
+
+          case 'page':
+            this.currentPage = +this.$route.query[key]
+            break
+
+          case 'search':
+            this.search = this.searchInput = this.$route.query[key] as string
+            break
+
+          case 'categoriesOr':
+            this.categoriesOr = this.$route.query[key]
+            break
+
+          case 'languagesOr':
+            this.languagesOr = this.$route.query[key]
+            break
+
+          case 'customizations':
+            this.customizations = this.$route.query[key]
+            break
         }
       }
     },
@@ -431,7 +453,10 @@ export default defineComponent({
         page: this.currentPage,
         perPage: this.perPage,
         sort: this.buildSortString(),
-        search: this.search
+        search: this.search,
+        categoriesOr: this.categoriesOr,
+        languagesOr: this.languagesOr,
+        customizations: this.customizations
       })
 
       this.loading = false
