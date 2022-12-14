@@ -50,6 +50,7 @@ paths:
       - $ref: '#/components/parameters/sort'
       - $ref: '#/components/parameters/signup'
       - $ref: '#/components/parameters/healthy'
+      - $ref: '#/components/parameters/customizations'
       responses:
         '200':
           description: successful operation
@@ -147,6 +148,27 @@ components:
       description: Whether to show healthy instances only or non-healthy instances only (otherwise both are shown)
       schema:
         type: boolean
+    customizations:
+      name: customizations
+      in: query
+      required: false
+      description: >
+        Only fetch instance that customized their instance.
+        One of the following values, or a sum of multiple values:
+
+        - `0`: no customization
+
+        - `1`: instance name
+
+        - `2`: instance short description
+
+        - `4`: instance description
+
+        - `8`: instance terms
+
+        - `16`: instance homepage
+      schema:
+        type: integer
   schemas:
     Instance:
       type: object
