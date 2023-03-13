@@ -14,4 +14,5 @@ export type InstanceFilters = {
   languagesOr?: string[]
   liveEnabled?: string
   customizations?: InstanceCustomizations
+  randomSortSeed?: string
 }

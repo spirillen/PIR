@@ -143,7 +143,8 @@ async function listInstances (req: express.Request, res: express.Response) {
     languagesOr: req.query.languagesOr,
     liveEnabled: req.query.liveEnabled,
     minUserQuota: req.query.minUserQuota,
-    customizations: req.query.customizations
+    customizations: req.query.customizations,
+    randomSortSeed: req.query.randomSortSeed
   }
 
   const resultList = await InstanceModel.listForApi(options)
@@ -165,7 +166,8 @@ async function listInstanceHosts (req: express.Request, res: express.Response) {
     minUserQuota: req.query.minUserQuota,
     liveEnabled: req.query.liveEnabled,
     customizations: req.query.customizations,
-    since: req.query.since
+    since: req.query.since,
+    randomSortSeed: req.query.randomSortSeed
   }
 
   const resultList = await InstanceModel.listForHostsApi(options)

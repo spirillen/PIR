@@ -1,4 +1,4 @@
-import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
+import { FindAndCountOptions, fn, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { Instance, InstanceConnectivityStats, InstanceFilters, InstanceCustomizations, InstanceHost } from '../../shared/models/index.js'
@@ -85,7 +85,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
     const query: FindAndCountOptions = {
       offset: options.start,
       limit: options.count,
-      order: InstanceModel.getSort(options.sort),
+      order: InstanceModel.getSort(options.sort, options.randomSortSeed),
       where: { [Op.and]: InstanceModel.buildWhereFilters(options) }
     }
 
@@ -113,7 +113,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       attributes: [ 'host', 'createdAt' ],
       offset: options.start,
       limit: options.count,
-      order: InstanceModel.getSort(options.sort),
+      order: InstanceModel.getSort(options.sort, options.randomSortSeed),
       where: { [Op.and]: whereAnd }
     }
 
@@ -437,7 +437,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
     return InstanceModel.sequelize.query(query, options)
   }
 
-  private static getSort (sort: string) {
+  private static getSort (sort: string, randomSortSeed?: string) {
     const mappingColumns = {
       totalUsers: literal(`stats->'totalUsers'`),
       totalVideos: literal(`stats->'totalVideos'`),
@@ -452,7 +452,11 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       country: literal(`"connectivityStats"->'country'`)
     }
 
-    return getSort(sort, [ 'id', 'ASC' ], mappingColumns)
+    const secondSort = randomSortSeed
+      ? [ literal(`md5(id || ${this.sequelize.escape(randomSortSeed)})`), 'ASC' ]
+      : [ 'id', 'ASC' ]
+
+    return getSort(sort, secondSort, mappingColumns)
   }
 
   toFormattedJSON (): Instance {
