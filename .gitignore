@@ -1,3 +1,4 @@
 /dist/
 /node_modules
 /config/production.yaml
+/client/stats.html
