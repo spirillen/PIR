@@ -227,6 +227,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
 
     const queryStats = 'SELECT ' +
       'COUNT(*) as "totalInstances", ' +
+      'COUNT(*) FILTER (WHERE (config -> \'signup\' ->> \'allowed\')::boolean is TRUE) AS "totalInstancesWithAllowedSignup", ' +
       'SUM((stats->>\'totalUsers\')::integer) as "totalUsers", ' +
       'SUM((stats->>\'totalLocalVideos\')::integer) as "totalVideos", ' +
       'SUM((stats->>\'totalLocalVideoComments\')::integer) as "totalVideoComments", ' +
@@ -279,6 +280,8 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       totalVideoComments: firstResStats.totalVideoComments,
       totalVideoViews: firstResStats.totalVideoViews,
       totalVideoFilesSize: firstResStats.totalVideoFilesSize,
+
+      totalInstancesWithAllowedSignup: firstResStats.totalInstancesWithAllowedSignup,
 
       instanceVersions: resVersions.map((v: any) => ({
         serverVersion: v.serverVersion,
