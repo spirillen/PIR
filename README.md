@@ -47,7 +47,7 @@ $ node dist/server.js
 
 If you don't want to run this application but would like to have your own index for the [PeerTube auto follow feature](https://docs.joinpeertube.org/#/admin-following-instances?id=automatically-follow-other-instances) or the [Global Search](https://framagit.org/framasoft/peertube/search-index), serve the following JSON format:
 
-```
+```json
 {
   "total": 5,
   "data": [
