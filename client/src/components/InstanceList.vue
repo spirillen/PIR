@@ -42,10 +42,10 @@
         :numeric="column.numeric"
         :width="column.width"
       >
-        <span
-          v-if="column.field === 'name'"
-          :title="getInstanceNameTitle(props.row)"
-        >{{ props.row.name }}</span>
+        <span v-if="column.field === 'name'">
+          <span :title="getInstanceNameTitle(props.row)">{{ props.row.name }}</span>
+          <span title="This instance is dedicated to sensitive content" class="badge bg-danger" v-if="props.row.isNSFW">NSFW</span>
+        </span>
 
         <a
           v-else-if="column.field === 'host'"
@@ -85,6 +85,23 @@
             v-if="props.row.country"
             :country="props.row.country"
           />
+        </div>
+
+        <div
+          v-else-if="column.field === 'defaultNSFWPolicy'"
+          :title="props.row.defaultNSFWPolicy.replaceAll('_', ' ')"
+        >
+          <eye
+            v-if="props.row.defaultNSFWPolicy === 'display'"
+            :style="{ fill: '#8F3A84' }"
+          />
+
+          <eye
+            v-if="props.row.defaultNSFWPolicy === 'blur'"
+            :style="{ fill: '#f2690d', filter: 'blur(0.075em)' }"
+          />
+
+          <eyeSlash v-if="props.row.defaultNSFWPolicy === 'do_not_list'" />
         </div>
 
         <div
@@ -170,6 +187,8 @@
 import Smile from '../icons/Smile.vue'
 import Frown from '../icons/Frown.vue'
 import Meh from '../icons/Meh.vue'
+import Eye from '../icons/Eye.vue'
+import EyeSlash from '../icons/EyeSlash.vue'
 import { Instance } from '../../../shared/models'
 import { getConfig } from '../shared/config'
 import { listInstances } from '../shared/instance-http'
@@ -180,7 +199,9 @@ export default defineComponent({
   components: {
     smile: Smile,
     frown: Frown,
-    meh: Meh
+    meh: Meh,
+    eye: Eye,
+    eyeSlash: EyeSlash,
   },
 
   data () {
@@ -254,6 +275,13 @@ export default defineComponent({
           type: 'string',
           sortable: true,
           width: '40px',
+          numeric: false
+        },
+        {
+          label: 'NSFW Policy',
+          field: 'defaultNSFWPolicy',
+          type: 'string',
+          sortable: true,
           numeric: false
         },
         {
@@ -635,5 +663,9 @@ export default defineComponent({
       border-left: 6px solid #606266;
       margin-left: -3px;
     }
+  }
+
+  .badge {
+    margin: 0 5px;
   }
 </style>

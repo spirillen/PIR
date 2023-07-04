@@ -37,6 +37,8 @@ const SORTABLE_COLUMNS = {
     'createdAt',
     'name',
     'health',
+    'isNSFW',
+    'defaultNSFWPolicy',
     'totalUsers',
     'totalVideos',
     'totalLocalVideos',

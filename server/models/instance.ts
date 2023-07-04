@@ -452,7 +452,9 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       name: literal(`config->'instance'->'name'`),
       version: literal(`config->'serverVersion'`),
       health: 'score',
-      country: literal(`"connectivityStats"->'country'`)
+      country: literal(`"connectivityStats"->'country'`),
+      isNSFW: literal(`config->'instance'->'isNSFW'`),
+      defaultNSFWPolicy: literal(`config->'instance'->'defaultNSFWPolicy'`)
     }
 
     const secondSort = randomSortSeed
