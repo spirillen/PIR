@@ -56,10 +56,12 @@ function formatNumber (value: number) {
     { max: 1000000000000000, type: 'T' },
   ]
 
+  if (value < 5000) return value.toLocaleString()
+
   const format = dictionary.find(d => value < d.max) || dictionary[dictionary.length - 1]
   const calc = Math.floor(value / (format.max / 1000))
 
-  return `${calc}${format.type}`
+  return `${calc.toLocaleString()} ${format.type}`
 }
 
 export {
