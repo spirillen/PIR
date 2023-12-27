@@ -6,7 +6,7 @@
   "licence": "GPLv3",
   "type": "module",
   "engines": {
-    "node": ">=8.x"
+    "node": ">=18.x"
   },
   "author": {
     "name": "Florian Bigard",

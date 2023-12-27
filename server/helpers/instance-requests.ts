@@ -35,7 +35,7 @@ async function fetchInstanceStats (host: string) {
 
   const supportsIPv6 = ipv6Addresses.length > 0
   const country = (addresses.length > 0)
-    ? (await countryLookup(addresses[0])).country.iso_code // lookup does a country lookup on a local geoip db downloaded on first use
+    ? (await countryLookup(addresses[0])).country?.iso_code // lookup does a country lookup on a local geoip db downloaded on first use
     : undefined
 
   return {
