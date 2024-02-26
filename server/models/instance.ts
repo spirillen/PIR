@@ -182,6 +182,14 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       customizations |= InstanceCustomizations.HOMEPAGE
     }
 
+    if (((config?.instance as any)?.banners || []).length !== 0) {
+      customizations |= InstanceCustomizations.BANNER
+    }
+
+    if (((config?.instance as any)?.avatars || []).length !== 0) {
+      customizations |= InstanceCustomizations.AVATAR
+    }
+
     return InstanceModel.update({
       config,
       stats,
