@@ -3,7 +3,6 @@
 ## Dev
 
 ```terminal
-$ git submodule update --init --recursive
 $ yarn install --pure-lockfile
 ```
 
@@ -35,7 +34,6 @@ Then open http://localhost:8080.
 In the root of the cloned repo:
 
 ```terminal
-$ git submodule update --init --recursive
 $ yarn install --pure-lockfile
 $ npm run build
 $ sudo -u postgres createuser -P peertube
