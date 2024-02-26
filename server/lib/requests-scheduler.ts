@@ -37,7 +37,7 @@ export class RequestsScheduler {
     const badInstances: number[] = []
     const goodInstances: number[] = []
 
-    const instances = await InstanceModel.listHostsWithId()
+    const instances = await InstanceModel.listLivingWithId()
 
     await Bluebird.map(instances, async instance => {
       try {

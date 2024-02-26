@@ -1,4 +1,4 @@
-import { FindAndCountOptions, fn, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
+import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
 import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { Instance, InstanceConnectivityStats, InstanceFilters, InstanceCustomizations, InstanceHost } from '../../shared/models/index.js'
@@ -126,9 +126,14 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
                         })
   }
 
-  static listHostsWithId () {
+  static listLivingWithId () {
     const query = {
-      attributes: [ 'id', 'host' ]
+      attributes: [ 'id', 'host' ],
+      where: {
+        score: {
+          [Op.gt]: 0
+        }
+      }
     }
 
     return InstanceModel.findAll(query)
@@ -223,7 +228,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
 
     const where = includeAll === true
       ? ''
-      : 'WHERE blacklisted IS FALSE'
+      : 'WHERE "blacklisted" IS FALSE AND "score" > 0'
 
     const queryStats = 'SELECT ' +
       'COUNT(*) as "totalInstances", ' +
@@ -419,7 +424,8 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       where: {
         score: {
           [Op.lte]: 0
-        }
+        },
+        blacklisted: false
       },
       logging: false
     }
