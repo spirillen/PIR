@@ -60,11 +60,11 @@
 </template>
 
 <script lang="ts">
-import { GlobalStats, GlobalStatsHistory } from '../../../shared/models'
-import { getGlobalStatsHistory } from '../shared/instance-http'
+import { GlobalStats, GlobalStatsHistory } from '../../../shared/models/index.js'
+import { getGlobalStatsHistory } from '../shared/instance-http.js'
 import { defineComponent } from 'vue'
 import Chart from '@/components/Chart.vue'
-import { formatBytes, formatNumber } from '@/shared/utils'
+import { formatBytes, formatNumber } from '@/shared/utils.js'
 import { ChartDataset, ChartData } from 'chart.js'
 
 export default defineComponent({

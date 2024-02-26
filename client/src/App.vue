@@ -46,7 +46,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import Footer from './Footer.vue'
-import { getConfig } from './shared/config'
+import { getConfig } from './shared/config.js'
 
 export default defineComponent({
   components: {
@@ -65,7 +65,7 @@ export default defineComponent({
 
     this.reportUrl = config.reportUrl
 
-    import('bootstrap/js/dist/collapse')
+    import('bootstrap/js/dist/collapse.js')
       .then(Collapse => new Collapse.default(this.$el.querySelector('.collapse'), { toggle: false }))
   }
 })

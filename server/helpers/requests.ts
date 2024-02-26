@@ -1,4 +1,4 @@
-import { got } from 'got'
+import got from 'got'
 import { REQUEST_TIMEOUT } from '../initializers/constants.js'
 
 function doJSONRequest <T> (url: string) {

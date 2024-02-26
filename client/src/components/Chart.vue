@@ -19,7 +19,7 @@ import {
   Legend,
 ChartDataset
 } from 'chart.js'
-import { formatBytes, formatNumber } from '@/shared/utils'
+import { formatBytes, formatNumber } from '@/shared/utils.js'
 
 export default defineComponent({
   props: {

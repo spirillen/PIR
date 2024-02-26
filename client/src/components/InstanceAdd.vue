@@ -62,8 +62,8 @@
 </template>
 
 <script lang="ts">
-import { addInstance } from '../shared/instance-http'
-import { httpErrorToString } from '../shared/utils'
+import { addInstance } from '../shared/instance-http.js'
+import { httpErrorToString } from '../shared/utils.js'
 import { defineComponent } from 'vue'
 
 export default defineComponent({

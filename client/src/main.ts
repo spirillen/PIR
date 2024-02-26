@@ -3,9 +3,12 @@ import 'bootstrap/js/dist/collapse.js'
 import './sass/bootstrap.scss'
 import { createApp } from 'vue'
 import CountryFlag from 'vue-country-flag-next'
+// FIXME: bad typings for ESM import and tree shaking
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
 import { Table } from '@oruga-ui/oruga-next'
 import App from './App.vue'
-import router from './router'
+import router from './router.js'
 
 const app = createApp(App)
 

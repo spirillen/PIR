@@ -1,6 +1,6 @@
 import { ResultList } from '@peertube/peertube-types'
-import { GlobalStatsHistory, Instance } from '../../../shared/models'
-import { buildApiUrl } from './utils'
+import { GlobalStatsHistory, Instance } from '../../../shared/models/index.js'
+import { buildApiUrl } from './utils.js'
 
 const baseInstancePath = '/api/v1/instances'
 

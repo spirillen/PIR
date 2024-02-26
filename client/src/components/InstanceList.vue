@@ -170,11 +170,11 @@
 import Smile from '../icons/Smile.vue'
 import Frown from '../icons/Frown.vue'
 import Meh from '../icons/Meh.vue'
-import { Instance } from '../../../shared/models'
-import { getConfig } from '../shared/config'
-import { listInstances } from '../shared/instance-http'
+import { Instance } from '../../../shared/models/index.js'
+import { getConfig } from '../shared/config.js'
+import { listInstances } from '../shared/instance-http.js'
 import { defineComponent } from 'vue'
-import { formatNumber } from '@/shared/utils'
+import { formatNumber } from '@/shared/utils.js'
 
 export default defineComponent({
   components: {
@@ -366,9 +366,9 @@ export default defineComponent({
       this.loadData()
     },
 
-    onSortChange (field: string, direction: 'asc' | 'desc') {
+    onSortChange (sortObj: { field: string }, direction: 'asc' | 'desc') {
       this.sort = {
-        field,
+        field: sortObj.field,
         direction
       }
 

@@ -7,7 +7,7 @@ import { InstanceModel } from '../models/instance.js'
 
 export class RequestsScheduler {
 
-  private interval: NodeJS.Timer
+  private interval: any
   private isRunning = false
 
   private static instance: RequestsScheduler

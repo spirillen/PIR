@@ -1,5 +1,5 @@
-import { ServerConfig } from '../../../shared/models'
-import { buildApiUrl } from './utils'
+import { ServerConfig } from '../../../shared/models/index.js'
+import { buildApiUrl } from './utils.js'
 
 const basePath = '/api/v1/config'
 let serverConfigPromise: Promise<ServerConfig>

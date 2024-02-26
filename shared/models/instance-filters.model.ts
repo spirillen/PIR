@@ -1,5 +1,5 @@
 import { NSFWPolicyType } from '@peertube/peertube-types'
-import { InstanceCustomizations } from './instance-customizations.model'
+import { InstanceCustomizations } from './instance-customizations.model.js'
 
 export type InstanceFilters = {
   start: number
