@@ -1,6 +1,6 @@
 import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
-import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
+import { About, ActorImage, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { Instance, InstanceConnectivityStats, InstanceFilters, InstanceCustomizations, InstanceHost } from '../../shared/models/index.js'
 import { isHostValid } from '../helpers/custom-validators/instances.js'
 import { logger } from '../helpers/logger.js'
@@ -477,9 +477,6 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
   }
 
   toFormattedJSON (): Instance {
-    let userVideoQuota: number
-    if (this.config.user) userVideoQuota = this.config.user.videoQuota
-
     return {
       id: this.id,
       host: this.host,
@@ -489,7 +486,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       shortDescription: this.config.instance.shortDescription,
       version: this.config.serverVersion,
       signupAllowed: this.config.signup.allowed,
-      userVideoQuota,
+      userVideoQuota: this.config.user?.videoQuota,
 
       liveEnabled: this.config.live
         ? this.config.live.enabled
@@ -504,6 +501,11 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
 
       defaultNSFWPolicy: this.config.instance.defaultNSFWPolicy,
       isNSFW: this.config.instance.isNSFW,
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      avatars: this.formatActorImage(this.host, (this.config.instance as any).avatars),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      banners: this.formatActorImage(this.host, (this.config.instance as any).banners),
 
       // stats
       totalUsers: this.stats.totalUsers,
@@ -521,6 +523,15 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
 
       createdAt: this.createdAt.toISOString()
     }
+  }
+
+  private formatActorImage (host: string, actorImages: ActorImage[]) {
+    if (!Array.isArray(actorImages)) return []
+
+    return actorImages.map(i => ({
+      width: i.width,
+      url: `https://${host}${i.path}`
+    }))
   }
 
   toHostFormattedJSON (): InstanceHost {

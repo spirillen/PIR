@@ -1,6 +1,11 @@
 import { NSFWPolicyType } from '@peertube/peertube-types'
 import { InstanceStats } from './instance-stats.model.js'
 
+interface InstanceImage {
+  width: number
+  url: string
+}
+
 export interface Instance extends InstanceStats {
   id: number
   host: string
@@ -19,6 +24,9 @@ export interface Instance extends InstanceStats {
   autoBlacklistUserVideosEnabled: boolean
   defaultNSFWPolicy: NSFWPolicyType
   isNSFW: boolean
+
+  avatars: InstanceImage[]
+  banners: InstanceImage[]
 
   supportsIPv6?: boolean
   country?: string
