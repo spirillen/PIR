@@ -7,7 +7,7 @@ import bodyParser from 'body-parser'
 import express from 'express'
 import cors from 'cors'
 import morgan from 'morgan'
-import { join, resolve } from 'path'
+import { join } from 'path'
 import { URL } from 'url'
 import { apiRouter } from './server/controllers/api/index.js'
 import { feedsRouter } from './server/controllers/feeds.js'
@@ -17,13 +17,13 @@ import { API_VERSION, CONFIG } from './server/initializers/constants.js'
 import { initDatabaseModels, sequelizeTypescript } from './server/initializers/database.js'
 import { RequestsScheduler } from './server/lib/requests-scheduler.js'
 
-const __dirname = new URL('.', import.meta.url).pathname;
+// eslint-disable-next-line @typescript-eslint/naming-convention
+const __dirname = new URL('.', import.meta.url).pathname
 
 const app = express()
 app.set('trust proxy', 'loopback, uniquelocal')
 
 initDatabaseModels(false)
-  .then(() => onDatabaseInitDone())
 
 app.use(morgan('combined', {
   stream: { write: logger.info.bind(logger) }
@@ -74,17 +74,15 @@ app.use(function (err, req, res, next) {
 })
 
 // ----------- Run -----------
+const port = CONFIG.LISTEN.PORT
 
-function onDatabaseInitDone () {
-  const port = CONFIG.LISTEN.PORT
+sequelizeTypescript.sync()
+  .then(() => {
+    // ----------- Make the server listening -----------
+    app.listen(port, () => {
+      logger.info('Server listening on port %d', port)
 
-  sequelizeTypescript.sync()
-    .then(() => {
-      // ----------- Make the server listening -----------
-      app.listen(port, () => {
-        logger.info('Server listening on port %d', port)
-
-        RequestsScheduler.Instance.enable()
-      })
+      RequestsScheduler.Instance.enable()
     })
-}
+  })
+  .catch(err => logger.error({ err }, 'Cannot start application'))

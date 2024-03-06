@@ -49,7 +49,7 @@ export default defineComponent({
           tooltip: {
             intersect: false,
             callbacks: {
-              label: (tooltip: TooltipItem<any>) => {
+              label: (tooltip: TooltipItem<'line'>) => {
                 const value = tooltip.raw as number
 
                 if (this.type === 'bytes') {

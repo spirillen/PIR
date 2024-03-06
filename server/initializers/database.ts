@@ -34,7 +34,7 @@ const sequelizeTypescript = new SequelizeTypescript({
   }
 })
 
-async function initDatabaseModels (silent: boolean) {
+function initDatabaseModels (silent: boolean) {
   sequelizeTypescript.addModels([
     InstanceModel,
     HistoryModel

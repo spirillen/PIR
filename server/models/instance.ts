@@ -514,6 +514,17 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       totalInstanceFollowers: this.stats.totalInstanceFollowers,
       totalInstanceFollowing: this.stats.totalInstanceFollowing,
 
+      totalModerators: (this.stats as any).totalModerators,
+      totalAdmins: (this.stats as any).totalAdmins,
+
+      averageRegistrationRequestResponseTimeMs: (this.stats as any).averageRegistrationRequestResponseTimeMs,
+      totalRegistrationRequestsProcessed: (this.stats as any).totalRegistrationRequestsProcessed,
+      totalRegistrationRequests: (this.stats as any).totalRegistrationRequests,
+
+      averageAbuseResponseTimeMs: (this.stats as any).averageAbuseResponseTimeMs,
+      totalAbusesProcessed: (this.stats as any).totalAbusesProcessed,
+      totalAbuses: (this.stats as any).totalAbuses,
+
       // connectivity
       supportsIPv6: this.connectivityStats ? this.connectivityStats.supportsIPv6 : undefined,
       country: this.connectivityStats ? this.connectivityStats.country : undefined,

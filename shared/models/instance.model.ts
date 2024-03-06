@@ -34,4 +34,16 @@ export interface Instance extends InstanceStats {
   health: number
 
   createdAt: string
+
+  // More stats
+  totalModerators: number
+  totalAdmins: number
+
+  averageRegistrationRequestResponseTimeMs: number
+  totalRegistrationRequestsProcessed: number
+  totalRegistrationRequests: number
+
+  averageAbuseResponseTimeMs: number
+  totalAbusesProcessed: number
+  totalAbuses: number
 }

@@ -7,7 +7,7 @@ export type RequestPromiseHandler = ValidationChain | ((req: Request, res: Respo
 function asyncMiddleware (fun: RequestPromiseHandler | RequestPromiseHandler[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (Array.isArray(fun) === true) {
-      return Bluebird.each(fun as RequestPromiseHandler[], f => {
+      return Bluebird.each(fun, f => {
         return new Promise<void>((resolve, reject) => {
           return asyncMiddleware(f)(req, res, err => {
             if (err) return reject(err)

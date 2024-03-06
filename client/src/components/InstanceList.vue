@@ -1,9 +1,7 @@
 <template>
   <div>
-    <div
-      class="top-text"
-      v-html="topTextHtml"
-    />
+    <!-- eslint-disable-next-line vue/no-v-html -->
+    <div class="top-text" v-html="topTextHtml" />
 
     <div class="row">
       <div class="col-12 mb-2">

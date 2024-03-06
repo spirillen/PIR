@@ -1,10 +1,9 @@
 <template>
   <footer>
     <div class="container">
-      <span
-        v-once
-        v-html="footer"
-      /> ·
+
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <span v-once v-html="footer" /> ·
       <a
         target="_blank"
         href="https://framagit.org/framasoft/peertube/instances-peertube"

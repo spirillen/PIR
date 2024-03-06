@@ -80,7 +80,7 @@ export {
 
 function handleErrors (response: Response) {
   if (!response.ok) {
-    const err = new Error(response.statusText) as any
+    const err = new Error(response.statusText) as Error & { response: Response }
     err.response = response
 
     throw err

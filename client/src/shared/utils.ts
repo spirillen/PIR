@@ -6,8 +6,8 @@ function buildApiUrl (path: string) {
   return import.meta.env.VITE_APP_API_URL + normalizedPath
 }
 
-async function httpErrorToString (error: any) {
-  const response = error.response as Response
+async function httpErrorToString (error: Error & { response?: Response }) {
+  const response = error.response
 
   if (response) {
     if (response.status === 404) {
@@ -65,9 +65,7 @@ function formatNumber (value: number) {
 }
 
 export {
-  buildApiUrl,
-  httpErrorToString,
-  formatBytes,
-  formatNumber
+  buildApiUrl, formatBytes,
+  formatNumber, httpErrorToString
 }
 
