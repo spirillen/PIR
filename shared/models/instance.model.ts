@@ -13,7 +13,10 @@ export interface Instance extends InstanceStats {
   name: string
   shortDescription: string
   version: string
+
   signupAllowed: boolean
+  signupRequiresApproval: boolean
+
   userVideoQuota: number
 
   liveEnabled: boolean

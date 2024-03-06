@@ -485,7 +485,10 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       name: this.config.instance.name,
       shortDescription: this.config.instance.shortDescription,
       version: this.config.serverVersion,
+
       signupAllowed: this.config.signup.allowed,
+      signupRequiresApproval: this.config.signup.requiresApproval || false,
+
       userVideoQuota: this.config.user?.videoQuota,
 
       liveEnabled: this.config.live
