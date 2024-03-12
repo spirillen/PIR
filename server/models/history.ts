@@ -87,8 +87,8 @@ export class HistoryModel extends Model<Partial<HistoryModel>> {
 
     const createdBefore = beforeDate && `'${beforeDate}'::date` || 'now()'
 
-    const blacklisted = includeAll === true
-      ? ''
+    const mainWhere = includeAll === true
+      ? '"instance"."score" > 0 AND'
       : '"instance"."blacklisted" IS FALSE AND'
 
     const query = 'SELECT ' +
@@ -104,7 +104,7 @@ export class HistoryModel extends Model<Partial<HistoryModel>> {
       'SUM(("history".stats->>\'totalMonthlyActiveUsers\')::integer) as "totalMonthlyActiveUsers" ' +
       'FROM "history" ' +
       'INNER JOIN "instance" ON "history"."instanceId" = "instance"."id" ' +
-      `WHERE ${blacklisted} ` +
+      `WHERE ${mainWhere} ` +
         `"history"."createdAt" < ${createdBefore} ` +
         `AND "history"."createdAt" > ${createdBefore} - interval '${MAX_HISTORY_SIZE} day' ` +
       'GROUP BY DATE("history"."createdAt") ' +

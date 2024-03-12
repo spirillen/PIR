@@ -235,8 +235,8 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
     const { includeAll } = options
 
     const where = includeAll === true
-      ? ''
-      : 'WHERE "blacklisted" IS FALSE AND "score" > 0'
+      ? 'WHERE "score" > 0'
+      : 'WHERE "blacklisted" IS FALSE'
 
     const queryStats = 'SELECT ' +
       'COUNT(*) as "totalInstances", ' +
