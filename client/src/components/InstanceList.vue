@@ -441,7 +441,7 @@ export default defineComponent({
     },
 
     getLastRowCount () {
-      return Math.min((this.currentPage + 1) * this.perPage - 1, this.totalRecords)
+      return Math.min(this.currentPage * this.perPage, this.totalRecords)
     },
 
     async loadData () {
