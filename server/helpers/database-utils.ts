@@ -1,37 +1,26 @@
-import retry from 'async/retry.js'
-import Bluebird from 'bluebird'
+import pRetry from 'p-retry'
 import { logger } from './logger.js'
 
 type RetryTransactionWrapperOptions = { errorMessage: string, arguments?: any[] }
-function retryTransactionWrapper <T> (
-  functionToRetry: (...args) => Promise<T> | Bluebird<T>,
-  options: RetryTransactionWrapperOptions
-): Promise<T> {
-  const args = options.arguments ? options.arguments : []
 
-  return transactionRetryer<T>(callback => {
-    functionToRetry.apply(this, args)
-        .then((result: T) => callback(null, result))
-        .catch(err => callback(err))
-  })
-  .catch(err => {
-    console.error(err)
-    logger.error({ err }, options.errorMessage)
-    throw err
-  })
+function retryTransactionWrapper <T> (fun: (...args: any[]) => Promise<T>, options: RetryTransactionWrapperOptions): Promise<T> {
+  return transactionRetryer<T>(fun, options.arguments)
+    .catch(err => {
+      console.error(err)
+      logger.error({ err }, options.errorMessage)
+      throw err
+    })
 }
 
-function transactionRetryer <T> (func: (err: any, data: T) => any) {
-  return new Promise<T>((res, rej) => {
-    retry({
-      times: 5,
+function transactionRetryer <T> (func: (...args: any[]) => Promise<T>, args: any[] = []) {
+  return pRetry(() => func(...args), {
+    retries: 5,
 
-      errorFilter: err => {
-        const willRetry = (err.name === 'SequelizeDatabaseError')
-        logger.debug({ willRetry }, 'Maybe retrying the transaction function.')
-        return willRetry
-      }
-    }, func, (err, data) => err ? rej(err) : res(data))
+    shouldRetry: err => {
+      const willRetry = (err.name === 'SequelizeDatabaseError')
+      logger.debug({ willRetry }, 'Maybe retrying the transaction function.')
+      return willRetry
+    }
   })
 }
 
