@@ -369,26 +369,39 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
 
     if (options.search) {
       whereAnd.push({
-        host: {
-          [Op.iLike]: `%${options.search}%`
-        }
+        [Op.or]: [
+          {
+            host: {
+              [Op.iLike]: `%${options.search}%`
+            }
+          },
+          {
+            config: {
+              instance: {
+                name: {
+                  [Op.iLike]: `%${options.search}%`
+                }
+              }
+            }
+          }
+        ]
       })
     }
 
-    if (Array.isArray(options.languagesOr)) {
+    if (Array.isArray(options.languageOneOf)) {
       whereAnd.push({
         languages: {
           // FIXME: typings
-          [Op.overlap]: options.languagesOr as any
+          [Op.overlap]: options.languageOneOf as any
         }
       })
     }
 
-    if (Array.isArray(options.categoriesOr)) {
+    if (Array.isArray(options.categoryOneOf)) {
       whereAnd.push({
         categories: {
           // FIXME: typings
-          [Op.overlap]: options.categoriesOr as any
+          [Op.overlap]: options.categoryOneOf as any
         }
       })
     }

@@ -10,8 +10,8 @@ export type InstanceFilters = {
   nsfwPolicy?: NSFWPolicyType[]
   minUserQuota?: number
   search?: string
-  categoriesOr?: number[]
-  languagesOr?: string[]
+  categoryOneOf?: number[]
+  languageOneOf?: string[]
   liveEnabled?: string
   customizations?: InstanceCustomizations
   randomSortSeed?: string

@@ -139,8 +139,11 @@ async function listInstances (req: express.Request, res: express.Response) {
     healthy: req.query.healthy,
     nsfwPolicy: req.query.nsfwPolicy,
     search: req.query.search,
-    categoriesOr: req.query.categoriesOr,
-    languagesOr: req.query.languagesOr,
+
+    // Deprecate *Or
+    categoryOneOf: req.query.categoriesOr ?? req.query.categoryOneOf,
+    languageOneOf: req.query.languagesOr ?? req.query.languageOneOf,
+
     liveEnabled: req.query.liveEnabled,
     minUserQuota: req.query.minUserQuota,
     customizations: req.query.customizations,

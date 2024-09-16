@@ -9,8 +9,8 @@ const instancesListValidator = [
   query('signup').optional().isBoolean(),
   query('healthy').optional().isBoolean(),
   query('nsfwPolicy').optional().isArray(),
-  query('languages').optional().isArray(),
-  query('categories').optional().isArray(),
+  query('languageOneOf').optional().isArray(),
+  query('categoryOneOf').optional().isArray(),
   query('minUserQuota').optional().isInt().toInt(),
 
   query('customizations').optional().isInt().toInt(),
