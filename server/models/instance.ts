@@ -1,7 +1,7 @@
+import { About, ActorImage, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
-import { About, ActorImage, ServerConfig, ServerStats } from '@peertube/peertube-types'
-import { Instance, InstanceConnectivityStats, InstanceFilters, InstanceCustomizations, InstanceHost } from '../../shared/models/index.js'
+import { Instance, InstanceConnectivityStats, InstanceCustomizations, InstanceFilters, InstanceHost } from '../../shared/models/index.js'
 import { isHostValid } from '../helpers/custom-validators/instances.js'
 import { logger } from '../helpers/logger.js'
 import { INSTANCE_SCORE } from '../initializers/constants.js'
@@ -13,6 +13,10 @@ import { getSort, throwIfNotValid } from './utils.js'
     {
       fields: [ 'host' ],
       unique: true
+    },
+    {
+      fields: [ 'filterTags' ],
+      using: 'gin'
     }
   ]
 })
@@ -64,6 +68,10 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
   @Default(false)
   @Column
   blacklisted: boolean
+
+  @AllowNull(true)
+  @Column(DataType.ARRAY(DataType.STRING))
+  filterTags: string[]
 
   @CreatedAt
   createdAt: Date
@@ -435,6 +443,14 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       const escapedCustomizations = InstanceModel.sequelize.escape(options.customizations)
 
       whereAnd.push(literal(`"customizations" & ${escapedCustomizations} = ${escapedCustomizations}`))
+    }
+
+    if (options.filterTag) {
+      whereAnd.push({
+        filterTags: {
+          [Op.contains]: [ options.filterTag ]
+        }
+      })
     }
 
     return whereAnd

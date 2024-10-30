@@ -15,4 +15,5 @@ export type InstanceFilters = {
   liveEnabled?: string
   customizations?: InstanceCustomizations
   randomSortSeed?: string
+  filterTag?: string
 }

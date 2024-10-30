@@ -20,3 +20,5 @@ instance:
   report-url: 'mailto:abuse@example.com'
   client-warning: >
     This is a warning
+
+admin_api_key: ''

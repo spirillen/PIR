@@ -147,6 +147,7 @@ async function listInstances (req: express.Request, res: express.Response) {
     liveEnabled: req.query.liveEnabled,
     minUserQuota: req.query.minUserQuota,
     customizations: req.query.customizations,
+    filterTag: req.query.filterTag,
     randomSortSeed: req.query.randomSortSeed
   }
 
@@ -170,6 +171,7 @@ async function listInstanceHosts (req: express.Request, res: express.Response) {
     liveEnabled: req.query.liveEnabled,
     customizations: req.query.customizations,
     since: req.query.since,
+    filterTag: req.query.filterTag,
     randomSortSeed: req.query.randomSortSeed
   }
 

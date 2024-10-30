@@ -19,8 +19,7 @@
     ],
     "types": [
       "node"
-    ],
-    "baseUrl": "."
+    ]
   },
   "exclude": [
     "node_modules",

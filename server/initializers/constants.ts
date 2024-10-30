@@ -26,7 +26,8 @@ const CONFIG = {
   INSTANCE: {
     REPORT_URL: config.get<string>('instance.report-url'),
     CLIENT_WARNING: config.get<string>('instance.client-warning')
-  }
+  },
+  ADMIN_API_KEY: config.get<string>('admin_api_key')
 }
 CONFIG.WEBSERVER.URL = CONFIG.WEBSERVER.SCHEME + '://' + CONFIG.WEBSERVER.HOSTNAME + ':' + CONFIG.WEBSERVER.PORT
 
