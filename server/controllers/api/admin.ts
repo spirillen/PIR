@@ -17,6 +17,20 @@ adminRouter.post('/set-filter-tags',
   asyncMiddleware(setFilterTags)
 )
 
+adminRouter.post('/add-filter-tags',
+  checkAdminTokenValidator,
+  adminSetFilterTagsValidator,
+  asyncMiddleware(adminGetInstanceByHostValidator),
+  asyncMiddleware(addFilterTags)
+)
+
+adminRouter.post('/remove-filter-tags',
+  checkAdminTokenValidator,
+  adminSetFilterTagsValidator,
+  asyncMiddleware(adminGetInstanceByHostValidator),
+  asyncMiddleware(deleteFilterTags)
+)
+
 adminRouter.post('/blacklist',
   checkAdminTokenValidator,
   asyncMiddleware(adminGetInstanceByHostValidator),
@@ -35,11 +49,35 @@ export { adminRouter }
 
 // ---------------------------------------------------------------------------
 
-async function setFilterTags (req: express.Request, res: express.Response) {
+function setFilterTags (req: express.Request, res: express.Response) {
+  return internalUpdateFilterTag(req.body.filterTags, res)
+}
+
+function addFilterTags (req: express.Request, res: express.Response) {
   const instance: InstanceModel = res.locals.instance
 
-  instance.filterTags = req.body.filterTags && req.body.filterTags.length !== 0
-    ? req.body.filterTags
+  const filterTagsSet = new Set(instance.filterTags)
+
+  for (const tag of req.body.filterTags) {
+    filterTagsSet.add(tag)
+  }
+
+  return internalUpdateFilterTag(Array.from(filterTagsSet), res)
+}
+
+function deleteFilterTags (req: express.Request, res: express.Response) {
+  const instance: InstanceModel = res.locals.instance
+
+  const filterTags = (instance.filterTags || []).filter(t => req.body.filterTags.includes(t) === false)
+
+  return internalUpdateFilterTag(filterTags, res)
+}
+
+async function internalUpdateFilterTag (newTags: string[], res: express.Response) {
+  const instance: InstanceModel = res.locals.instance
+
+  instance.filterTags = newTags && newTags.length !== 0
+    ? newTags
     : null
 
   logger.info({ filterTags: instance.filterTags }, `Set filter tags to ${instance.host}`)
@@ -51,6 +89,8 @@ async function setFilterTags (req: express.Request, res: express.Response) {
     filterTags: instance.filterTags
   })
 }
+
+// ---------------------------------------------------------------------------
 
 async function blacklist (req: express.Request, res: express.Response) {
   const instance: InstanceModel = res.locals.instance

@@ -16,7 +16,7 @@ $ sudo -u postgres createdb -O peertube peertube_instances
 Then run simultaneously (for example with 3 terminals):
 
 ```terminal
-$ tsc -w
+$ npm run tsc -- -w
 ```
 
 ```terminal
