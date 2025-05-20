@@ -64,5 +64,6 @@ If you don't want to run this application but would like to have your own index 
     {
       "host": "video5.example.com"
     }
-]
+  ]
+}
 ```
