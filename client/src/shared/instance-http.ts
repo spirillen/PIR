@@ -1,5 +1,5 @@
-import { ResultList } from '@peertube/peertube-types'
-import { GlobalStatsHistory, Instance } from '../../../shared/models/index.js'
+import type { ResultList } from '@peertube/peertube-types'
+import type { GlobalStatsHistory, Instance } from '../../../shared/models/index.js'
 import { buildApiUrl } from './utils.js'
 
 const baseInstancePath = '/api/v1/instances'
@@ -38,7 +38,7 @@ function addInstance (host: string) {
   return fetch(buildApiUrl(baseInstancePath), {
     method: 'POST' as const,
     headers: {
-      'content-type': 'application/json',
+      'content-type': 'application/json'
     },
     body: JSON.stringify({ host })
   }).then(handleErrors)
@@ -47,7 +47,7 @@ function addInstance (host: string) {
 function getInstanceStats (options: {
   beforeDate?: string
   includeAll?: boolean
- } = {}) {
+} = {}) {
   const url = new URL(buildApiUrl(baseInstancePath) + '/stats')
   assignStatsSearch({ url, ...options })
 
@@ -58,7 +58,7 @@ function getInstanceStats (options: {
 function getGlobalStatsHistory (options: {
   beforeDate?: string
   includeAll?: boolean
- } = {}) {
+} = {}) {
   const url = new URL(buildApiUrl(baseInstancePath) + '/stats-history')
   assignStatsSearch({ url, ...options })
 

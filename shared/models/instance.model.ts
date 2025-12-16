@@ -1,4 +1,4 @@
-import { NSFWPolicyType } from '@peertube/peertube-types'
+import type { NSFWPolicyType } from '@peertube/peertube-types'
 import { InstanceStats } from './instance-stats.model.js'
 
 interface InstanceImage {

@@ -6,22 +6,12 @@
       </h1>
 
       <div class="dashboard">
-        <div
-          v-for="card in cards"
-          :key="card.main.key"
-          class="block"
-        >
+        <div v-for="card in cards" :key="card.main.key" class="block">
           <div class="block-text">
-            <div
-              v-if="card.main.key === 'totalVideoFilesSize'"
-              class="value"
-            >
+            <div v-if="card.main.key === 'totalVideoFilesSize'" class="value">
               {{ formatBytes(stats[card.main.key]) }}
             </div>
-            <div
-              v-else
-              class="value"
-            >
+            <div v-else class="value">
               {{ formatNumber(stats[card.main.key]) }}
             </div>
             <div class="label">
@@ -29,29 +19,18 @@
             </div>
           </div>
 
-          <chart
-            v-if="statsWeek"
-            :name="card.main.key"
-            :data="statsWeek[card.main.key]"
-            :type="card.graph.type"
-          />
+          <chart v-if="statsWeek" :name="card.main.key" :data="statsWeek[card.main.key]" :type="card.graph.type" />
         </div>
       </div>
     </div>
 
-    <div
-      v-else
-      class="empty-state"
-    >
+    <div v-else class="empty-state">
       <template v-if="beforeDate">
         <p>Sorry, we don't have any data for {{ formatDate(beforeDate) }}</p>
       </template>
 
       <template v-else>
-        <div
-          class="spinner-border text-secondary"
-          role="status"
-        >
+        <div class="spinner-border text-secondary" role="status">
           <span class="visually-hidden">Loading...</span>
         </div>
       </template>
@@ -60,12 +39,12 @@
 </template>
 
 <script lang="ts">
-import { GlobalStats, GlobalStatsHistory } from '../../../shared/models/index.js'
+import type { GlobalStats, GlobalStatsHistory } from '../../../shared/models/index.js'
 import { getGlobalStatsHistory } from '../shared/instance-http.js'
 import { defineComponent } from 'vue'
 import Chart from '@/components/Chart.vue'
 import { formatBytes, formatNumber } from '@/shared/utils.js'
-import { ChartDataset, ChartData } from 'chart.js'
+import type { ChartDataset, ChartData } from 'chart.js'
 
 export default defineComponent({
   components: {
@@ -79,9 +58,7 @@ export default defineComponent({
       stats: null as GlobalStats,
       statsHistory: null as GlobalStatsHistory,
 
-      statsWeek: {} as {
-        [key: string]: ChartData<'line'>
-      },
+      statsWeek: {} as Record<string, ChartData<'line'>>,
 
       cards: [
         {
@@ -97,7 +74,7 @@ export default defineComponent({
                 label: 'Instances',
                 yAxis: 'left' as const
               }
-            ],
+            ]
           }
         },
         {
@@ -118,7 +95,7 @@ export default defineComponent({
                 label: 'Active users',
                 yAxis: 'left' as const
               }
-            ],
+            ]
           }
         },
         {
@@ -134,7 +111,7 @@ export default defineComponent({
                 label: 'Comments',
                 yAxis: 'left' as const
               }
-            ],
+            ]
           }
         },
         {
@@ -150,7 +127,7 @@ export default defineComponent({
                 label: 'Videos',
                 yAxis: 'left' as const
               }
-            ],
+            ]
           }
         },
         {
@@ -166,7 +143,7 @@ export default defineComponent({
                 label: 'Views',
                 yAxis: 'left' as const
               }
-            ],
+            ]
           }
         },
         {
@@ -182,7 +159,7 @@ export default defineComponent({
                 label: 'Video files size',
                 yAxis: 'left' as const
               }
-            ],
+            ]
           }
         }
       ]
@@ -193,7 +170,7 @@ export default defineComponent({
     this.getStats({
       beforeDate: this.$route?.query?.beforeDate as string,
       includeAll: this.$route?.query?.includeAll === 'true'
-    })
+    }).catch(err => console.error('Error fetching statistics:', err))
   },
 
   methods: {
@@ -234,7 +211,7 @@ export default defineComponent({
       const colors = [
         {
           backgroundColor: '#f2690d2e',
-          borderColor: '#febc6b',
+          borderColor: '#febc6b'
         },
         {
           backgroundColor: '#8ef8fb',
@@ -284,56 +261,56 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-  h1,
-  p {
-    color: rgba(0, 0, 0, 0.5);
-    font-size: 18px;
-    font-weight: 400;
-    margin-bottom: 20px;
+h1,
+p {
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 18px;
+  font-weight: 400;
+  margin-bottom: 20px;
+}
+
+.dashboard {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(1, 1fr);
+
+  @media screen and (min-width: 800px) {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .dashboard {
-    display: grid;
-    gap: 20px;
-    grid-template-columns: repeat(1, 1fr);
+  @media screen and (min-width: 1400px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
 
-    @media screen and (min-width: 800px) {
-      grid-template-columns: repeat(2, 1fr);
-    }
+.block {
+  border-radius: 10px;
+  background-color: white;
+  color: gray;
+  box-shadow: 1px 1px 1em rgba(0, 0, 0, 0.04);
 
-    @media screen and (min-width: 1400px) {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  .block-text {
+    text-align: left;
+    margin: 5px 0 10px 10px;
   }
 
-  .block {
-    border-radius: 10px;
-    background-color: white;
-    color: gray;
-    box-shadow: 1px 1px 1em rgba(0, 0, 0, 0.04);
-
-    .block-text {
-      text-align: left;
-      margin: 5px 0 10px 10px;
-    }
-
-    .label {
-      text-transform: uppercase;
-      font-size: 0.8em;
-    }
-
-    .value {
-      font-weight: bold;
-      font-size: 1.5em;
-    }
+  .label {
+    text-transform: uppercase;
+    font-size: 0.8em;
   }
 
-  .empty-state {
-    position: relative;
-    top: -20px;
-    display: flex;
-    flex: 1;
-    justify-content: center;
-    align-items: center;
+  .value {
+    font-weight: bold;
+    font-size: 1.5em;
   }
+}
+
+.empty-state {
+  position: relative;
+  top: -20px;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+}
 </style>

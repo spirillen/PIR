@@ -1,12 +1,23 @@
-import * as path from 'path'
+import vue from '@vitejs/plugin-vue'
+import { fileURLToPath, URL } from 'node:url'
 import { visualizer } from 'rollup-plugin-visualizer'
 import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
+import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern-compiler',
+        // FIXME: Wait for bootstrap upgrade that fixes deprecated sass utils
+        silenceDeprecations: [ 'import', 'color-functions', 'global-builtin', 'if-function' ]
+      }
+    }
+  },
   plugins: [
     vue(),
+    vueDevTools(),
     visualizer({ open: true })
   ],
   server: {
@@ -14,7 +25,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src/')
-    },
+      '@': fileURLToPath(new URL('./src', import.meta.url))
+    }
   }
 })

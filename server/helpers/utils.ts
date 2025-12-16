@@ -27,7 +27,7 @@ function _faultTolerantResolve (address, rrtype, cb) {
   })
 
   operation.attempt(() => {
-    dns.resolve(address, rrtype, function (err, addresses) {
+    dns.resolve(address, rrtype, (err, addresses) => {
       if (operation.retry(err)) {
         return
       }

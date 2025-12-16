@@ -8,8 +8,13 @@
           </router-link>
 
           <button
-            class="navbar-toggler" type="button"
-            data-bs-toggle="collapse" data-bs-target="#nav-collapse" aria-controls="nav-collapse" aria-expanded="false" aria-label="Toggle navigation"
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#nav-collapse"
+            aria-controls="nav-collapse"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
           >
             <span class="navbar-toggler-icon"></span>
           </button>
@@ -47,6 +52,7 @@
 import { defineComponent } from 'vue'
 import Footer from './Footer.vue'
 import { getConfig } from './shared/config.js'
+import Collapse from 'bootstrap/js/dist/collapse.js'
 
 export default defineComponent({
   components: {
@@ -65,46 +71,45 @@ export default defineComponent({
 
     this.reportUrl = config.reportUrl
 
-    import('bootstrap/js/dist/collapse.js')
-      .then(Collapse => new Collapse.default(this.$el.querySelector('.collapse'), { toggle: false }))
+    new Collapse(this.$el.querySelector('.collapse'), { toggle: false })
   }
 })
 </script>
 
 <style lang="scss">
-  body {
-    background-color: #f8f9fa;
-  }
+body {
+  background-color: #f8f9fa;
+}
 
-  #main-container {
-    margin-top: 20px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 20px;
-  }
+#main-container {
+  margin-top: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 20px;
+}
 
-  a {
-    text-decoration: none;
+a {
+  text-decoration: none;
 
-    &:hover {
-      text-decoration: underline;
-    }
+  &:hover {
+    text-decoration: underline;
   }
+}
 </style>
 
 <style lang="scss" scoped>
-  a {
-    outline: 0;
-    font-weight: 600;
-    opacity: 0.7;
+a {
+  outline: 0;
+  font-weight: 600;
+  opacity: 0.7;
 
-    &.router-link-active {
-      opacity: 1;
-    }
-  }
-
-  .navbar-brand {
+  &.router-link-active {
     opacity: 1;
   }
+}
+
+.navbar-brand {
+  opacity: 1;
+}
 </style>

@@ -3,7 +3,7 @@
 ## Dev
 
 ```terminal
-$ yarn install --pure-lockfile
+$ npm ci
 ```
 
 Initialize the database:
@@ -34,7 +34,7 @@ Then open http://localhost:8080.
 In the root of the cloned repo:
 
 ```terminal
-$ yarn install --pure-lockfile
+$ npm ci
 $ npm run build
 $ sudo -u postgres createuser -P peertube
 $ sudo -u postgres createdb -O peertube peertube_instances

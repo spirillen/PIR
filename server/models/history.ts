@@ -1,6 +1,6 @@
 import { Order, QueryTypes } from 'sequelize'
 import { AllowNull, BelongsTo, Column, CreatedAt, DataType, ForeignKey, Model, Table, UpdatedAt } from 'sequelize-typescript'
-import { ServerStats } from '@peertube/peertube-types'
+import type { ServerStats } from '@peertube/peertube-types'
 import { MAX_HISTORY_SIZE } from '../initializers/constants.js'
 import { InstanceModel } from './instance.js'
 
@@ -16,7 +16,6 @@ import { InstanceModel } from './instance.js'
   ]
 })
 export class HistoryModel extends Model<Partial<HistoryModel>> {
-
   @AllowNull(false)
   @Column(DataType.JSONB)
   stats: ServerStats
@@ -51,9 +50,9 @@ export class HistoryModel extends Model<Partial<HistoryModel>> {
     }
 
     return HistoryModel.sequelize.query(query, options)
-                     .then((results: any[]) => {
-                       return results.length === 1
-                     })
+      .then((results: any[]) => {
+        return results.length === 1
+      })
   }
 
   static async addEntryIfNeeded (instanceId: number, stats: ServerStats) {
@@ -105,26 +104,28 @@ export class HistoryModel extends Model<Partial<HistoryModel>> {
       'FROM "history" ' +
       'INNER JOIN "instance" ON "history"."instanceId" = "instance"."id" ' +
       `WHERE ${mainWhere} ` +
-        `"history"."createdAt" < ${createdBefore} ` +
-        `AND "history"."createdAt" > ${createdBefore} - interval '${MAX_HISTORY_SIZE} day' ` +
+      `"history"."createdAt" < ${createdBefore} ` +
+      `AND "history"."createdAt" > ${createdBefore} - interval '${MAX_HISTORY_SIZE} day' ` +
       'GROUP BY DATE("history"."createdAt") ' +
       'ORDER BY DATE("history"."createdAt") DESC'
 
     return InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT })
-                        .then((results: any[]) => results.map(res => ({
-                          date: res.date,
-                          stats: {
-                            totalInstances: res.totalInstances,
-                            totalUsers: res.totalUsers,
-                            totalDailyActiveUsers: res.totalDailyActiveUsers,
-                            totalWeeklyActiveUsers: res.totalWeeklyActiveUsers,
-                            totalMonthlyActiveUsers: res.totalMonthlyActiveUsers,
-                            totalVideos: res.totalVideos,
-                            totalVideoComments: res.totalVideoComments,
-                            totalVideoViews: res.totalVideoViews,
-                            totalVideoFilesSize: res.totalVideoFilesSize
-                          }
-                        })))
+      .then((results: any[]) =>
+        results.map(res => ({
+          date: res.date,
+          stats: {
+            totalInstances: res.totalInstances,
+            totalUsers: res.totalUsers,
+            totalDailyActiveUsers: res.totalDailyActiveUsers,
+            totalWeeklyActiveUsers: res.totalWeeklyActiveUsers,
+            totalMonthlyActiveUsers: res.totalMonthlyActiveUsers,
+            totalVideos: res.totalVideos,
+            totalVideoComments: res.totalVideoComments,
+            totalVideoViews: res.totalVideoViews,
+            totalVideoFilesSize: res.totalVideoFilesSize
+          }
+        }))
+      )
   }
 
   toFormattedJSON () {

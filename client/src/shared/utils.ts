@@ -36,15 +36,15 @@ async function httpErrorToString (error: Error & { response?: Response }) {
 }
 
 function formatBytes (value: number, decimals = 0) {
-  if (value === 0) return '0 Bytes';
+  if (value === 0) return '0 Bytes'
 
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+  const k = 1024
+  const dm = decimals < 0 ? 0 : decimals
+  const sizes = [ 'Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB' ]
 
-  const i = Math.floor(Math.log(value) / Math.log(k));
+  const i = Math.floor(Math.log(value) / Math.log(k))
 
-  return parseFloat((value / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  return parseFloat((value / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i]
 }
 
 function formatNumber (value: number) {
@@ -53,7 +53,7 @@ function formatNumber (value: number) {
     { max: 1000000, type: 'K' },
     { max: 1000000000, type: 'M' },
     { max: 1000000000000, type: 'G' },
-    { max: 1000000000000000, type: 'T' },
+    { max: 1000000000000000, type: 'T' }
   ]
 
   if (value < 5000) return value.toLocaleString()
@@ -65,7 +65,8 @@ function formatNumber (value: number) {
 }
 
 export {
-  buildApiUrl, formatBytes,
-  formatNumber, httpErrorToString
+  buildApiUrl,
+  formatBytes,
+  formatNumber,
+  httpErrorToString
 }
-

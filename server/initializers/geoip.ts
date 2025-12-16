@@ -5,7 +5,7 @@ import { logger } from '../helpers/logger.js'
 let _countryLookup: Promise<Reader<CountryResponse>>
 
 function getLookup () {
-  if (_countryLookup) return _countryLookup
+  if (_countryLookup !== undefined) return _countryLookup
 
   _countryLookup = downloadDbs()
     .then(() => {

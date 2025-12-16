@@ -1,6 +1,6 @@
 import * as express from 'express'
 import { globalStatsValidator } from '../../middlewares/validators/stats.js'
-import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
+import type { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { GlobalStats, GlobalStatsHistory, InstanceConnectivityStats, InstanceStatsHistory } from '../../../shared/models/index.js'
 import { retryTransactionWrapper } from '../../helpers/database-utils.js'
 import { fetchInstance } from '../../helpers/instance-requests.js'
@@ -23,7 +23,8 @@ import { InstanceModel } from '../../models/instance.js'
 
 const instancesRouter = express.Router()
 
-instancesRouter.get('/hosts',
+instancesRouter.get(
+  '/hosts',
   instancesListValidator,
   instanceHostsValidator,
   paginationValidator,
@@ -33,7 +34,8 @@ instancesRouter.get('/hosts',
   asyncMiddleware(listInstanceHosts)
 )
 
-instancesRouter.get('/',
+instancesRouter.get(
+  '/',
   instancesListValidator,
   paginationValidator,
   instancesSortValidator,
@@ -42,25 +44,13 @@ instancesRouter.get('/',
   asyncMiddleware(listInstances)
 )
 
-instancesRouter.get('/:host/stats-history',
-  instanceGetValidator,
-  asyncMiddleware(getInstanceStatsHistory)
-)
+instancesRouter.get('/:host/stats-history', instanceGetValidator, asyncMiddleware(getInstanceStatsHistory))
 
-instancesRouter.get('/stats',
-  globalStatsValidator,
-  asyncMiddleware(getGlobalStats)
-)
+instancesRouter.get('/stats', globalStatsValidator, asyncMiddleware(getGlobalStats))
 
-instancesRouter.get('/stats-history',
-  historyListValidator,
-  asyncMiddleware(getGlobalStatsHistory)
-)
+instancesRouter.get('/stats-history', historyListValidator, asyncMiddleware(getGlobalStatsHistory))
 
-instancesRouter.post('/',
-  asyncMiddleware(instancesAddValidator),
-  asyncMiddleware(createInstanceRetryWrapper)
-)
+instancesRouter.post('/', asyncMiddleware(instancesAddValidator), asyncMiddleware(createInstanceRetryWrapper))
 
 // ---------------------------------------------------------------------------
 
@@ -88,10 +78,9 @@ async function createInstanceRetryWrapper (req: express.Request, res: express.Re
     logger.warn(err)
 
     return res.status(409)
-              .json({
-                error: err.message
-              })
-
+      .json({
+        error: err.message
+      })
   }
 
   const options = {

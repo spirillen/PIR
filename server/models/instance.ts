@@ -1,4 +1,4 @@
-import { About, ActorImage, ServerConfig, ServerStats } from '@peertube/peertube-types'
+import type { About, ActorImage, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequelize'
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
 import { Instance, InstanceConnectivityStats, InstanceCustomizations, InstanceFilters, InstanceHost } from '../../shared/models/index.js'
@@ -21,7 +21,6 @@ import { getSort, throwIfNotValid } from './utils.js'
   ]
 })
 export class InstanceModel extends Model<Partial<InstanceModel>> {
-
   @AllowNull(false)
   @Is('Host', value => throwIfNotValid(value, isHostValid, 'valid host'))
   @Column
@@ -126,12 +125,12 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
     }
 
     return InstanceModel.findAndCountAll(query)
-                        .then(({ rows, count }) => {
-                          return {
-                            data: rows,
-                            total: count
-                          }
-                        })
+      .then(({ rows, count }) => {
+        return {
+          data: rows,
+          total: count
+        }
+      })
   }
 
   static listLivingWithId () {
@@ -173,7 +172,8 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
     if (
       config?.instance?.shortDescription &&
       // eslint-disable-next-line max-len
-      config.instance.shortDescription !== 'PeerTube, an ActivityPub-federated video streaming platform using P2P directly in your web browser.'
+      config.instance.shortDescription !==
+        'PeerTube, an ActivityPub-federated video streaming platform using P2P directly in your web browser.'
     ) {
       customizations |= InstanceCustomizations.SHORT_DESCRIPTION
     }

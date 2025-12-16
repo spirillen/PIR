@@ -1,4 +1,4 @@
-import { NSFWPolicyType } from '@peertube/peertube-types'
+import type { NSFWPolicyType } from '@peertube/peertube-types'
 import { InstanceCustomizations } from './instance-customizations.model.js'
 
 export type InstanceFilters = {

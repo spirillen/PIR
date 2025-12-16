@@ -1,4 +1,4 @@
-import { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
+import type { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { InstanceConnectivityStats } from '../../shared/models/index.js'
 import { countryLookup } from '../initializers/geoip.js'
 import { isTestInstance } from './core-utils.js'

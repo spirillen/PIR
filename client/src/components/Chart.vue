@@ -3,12 +3,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from 'vue'
+import { defineComponent, type PropType } from 'vue'
 import {
   Chart,
-  ChartData,
-  ChartConfiguration,
-  TooltipItem,
+  type ChartData,
+  type ChartConfiguration,
+  type TooltipItem,
   LineController,
   CategoryScale,
   LinearScale,
@@ -17,7 +17,7 @@ import {
   Filler,
   Tooltip,
   Legend,
-ChartDataset
+  type ChartDataset
 } from 'chart.js'
 import { formatBytes, formatNumber } from '@/shared/utils.js'
 
@@ -44,7 +44,7 @@ export default defineComponent({
             display: false
           },
           legend: {
-            display: true,
+            display: true
           },
           tooltip: {
             intersect: false,

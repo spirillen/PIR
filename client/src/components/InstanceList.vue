@@ -5,26 +5,18 @@
 
     <div class="row">
       <div class="col-12 mb-2">
-        <input
-          v-model="searchInput"
-          type="text"
-          class="form-control form-control-sm"
-          placeholder="Search among instances"
-        >
+        <input v-model="searchInput" type="text" class="form-control form-control-sm" placeholder="Search among instances">
       </div>
     </div>
 
     <o-table
       :data="rows"
       :loading="loading"
-
       aria-next-label="Next page"
       aria-previous-label="Previous page"
       aria-page-label="Page"
       aria-current-label="Current page"
-
       mobile-sort-class="mobile-sort"
-
       backend-sorting
       :default-sort="sort.field"
       :default-sort-direction="sort.direction"
@@ -40,49 +32,26 @@
         :numeric="column.numeric"
         :width="column.width"
       >
-        <span
-          v-if="column.field === 'name'"
-          :title="getInstanceNameTitle(props.row)"
-        >{{ props.row.name }}</span>
+        <span v-if="column.field === 'name'" :title="getInstanceNameTitle(props.row)">{{ props.row.name }}</span>
 
-        <a
-          v-else-if="column.field === 'host'"
-          :href="getUrl(props.row.host)"
-          target="_blank"
-        >{{ props.row.host }}</a>
+        <a v-else-if="column.field === 'host'" :href="getUrl(props.row.host)" target="_blank">{{ props.row.host }}</a>
 
-        <div
-          v-else-if="column.field === 'version'"
-          class="version"
-        >
+        <div v-else-if="column.field === 'version'" class="version">
           <code :title="props.row.version">{{ props.row.version }}</code>
         </div>
 
         <div v-else-if="column.field === 'signupAllowed'">
-          <span
-            v-if="props.row.signupAllowed"
-            class="check-mark"
-          >&#x2714;</span>
+          <span v-if="props.row.signupAllowed" class="check-mark">&#x2714;</span>
           <span v-else>&#x274C;</span>
         </div>
 
         <div v-else-if="column.field === 'liveEnabled'">
-          <span
-            v-if="props.row.liveEnabled"
-            class="check-mark"
-          >&#x2714;</span>
+          <span v-if="props.row.liveEnabled" class="check-mark">&#x2714;</span>
           <span v-else>&#x274C;</span>
         </div>
 
-        <div
-          v-else-if="column.field === 'country'"
-          class="country-flag"
-          :title="props.row.country"
-        >
-          <country-flag
-            v-if="props.row.country"
-            :country="props.row.country"
-          />
+        <div v-else-if="column.field === 'country'" class="country-flag" :title="props.row.country">
+          <country-flag v-if="props.row.country" :country="props.row.country" />
         </div>
 
         <div
@@ -90,18 +59,9 @@
           class="icon-cell health-icon"
           :title="'In recent days, the instance was available ' + props.row.health + '% of the time.'"
         >
-          <smile
-            v-if="getIconName(props.row.health) === 'smile'"
-            :style="{ fill: getIconColor(props.row.health) }"
-          />
-          <meh
-            v-if="getIconName(props.row.health) === 'meh'"
-            :style="{ fill: getIconColor(props.row.health) }"
-          />
-          <frown
-            v-if="getIconName(props.row.health) === 'frown'"
-            :style="{ fill: getIconColor(props.row.health) }"
-          />
+          <smile v-if="getIconName(props.row.health) === 'smile'" :style="{ fill: getIconColor(props.row.health) }" />
+          <meh v-if="getIconName(props.row.health) === 'meh'" :style="{ fill: getIconColor(props.row.health) }" />
+          <frown v-if="getIconName(props.row.health) === 'frown'" :style="{ fill: getIconColor(props.row.health) }" />
         </div>
 
         <div v-else>
@@ -114,12 +74,7 @@
       <div class="per-page">
         <span>Rows per page</span>
 
-        <select
-          id="rows-per-page"
-          v-model.number="perPage"
-          name="rows-per-page"
-          @change="onPerPageChanged"
-        >
+        <select id="rows-per-page" v-model.number="perPage" name="rows-per-page" @change="onPerPageChanged">
           <option value="1">
             1
           </option>
@@ -136,12 +91,7 @@
       </div>
 
       <div class="pagination">
-        <div
-          role="button"
-          class="previous"
-          :class="{ disabled: currentPage === 1 }"
-          @click="previousPage()"
-        >
+        <div role="button" class="previous" :class="{ disabled: currentPage === 1 }" @click="previousPage()">
           <div class="chevron left" />
           Prev
         </div>
@@ -150,12 +100,7 @@
           {{ getFirstRowCount() }} - {{ getLastRowCount() }} of {{ totalRecords }}
         </div>
 
-        <div
-          role="button"
-          class="next"
-          :class="{ disabled: currentPage === getLastPage() }"
-          @click="nextPage()"
-        >
+        <div role="button" class="next" :class="{ disabled: currentPage === getLastPage() }" @click="nextPage()">
           Next
           <div class="chevron right" />
         </div>
@@ -168,7 +113,7 @@
 import Smile from '../icons/Smile.vue'
 import Frown from '../icons/Frown.vue'
 import Meh from '../icons/Meh.vue'
-import { Instance } from '../../../shared/models/index.js'
+import type { Instance } from '../../../shared/models/index.js'
 import { getConfig } from '../shared/config.js'
 import { listInstances } from '../shared/instance-http.js'
 import { defineComponent } from 'vue'
@@ -312,14 +257,13 @@ export default defineComponent({
   async mounted () {
     this.loadQueryParams()
 
-    this.loadData()
+    this.loadDataSafe()
 
     const config = await getConfig()
     this.topTextHtml = config.instanceClientWarning
   },
 
   methods: {
-
     getUrl (host: string) {
       return 'https://' + host
     },
@@ -348,20 +292,20 @@ export default defineComponent({
       return instance.name + '\nAdded on ' + new Date(instance.createdAt).toLocaleString()
     },
 
-    getLastPage() {
+    getLastPage () {
       return Math.ceil(this.totalRecords / this.perPage)
     },
 
     onPageChange (params: { currentPage: number }) {
       this.currentPage = params.currentPage
       this.setQueryParam('page', this.currentPage)
-      this.loadData()
+      this.loadDataSafe()
     },
 
     onPerPageChanged () {
       this.currentPage = 1
       this.setQueryParam('page', this.currentPage)
-      this.loadData()
+      this.loadDataSafe()
     },
 
     onSortChange (sortObj: { field: string }, direction: 'asc' | 'desc') {
@@ -372,12 +316,12 @@ export default defineComponent({
 
       this.setQueryParam('sort', this.buildSortString())
 
-      this.loadData()
+      this.loadDataSafe()
     },
 
     onSearchChanged () {
       this.setQueryParam('search', this.search)
-      this.loadData()
+      this.loadDataSafe()
     },
 
     setQueryParam (name: string, value: string | number) {
@@ -389,11 +333,11 @@ export default defineComponent({
       this.$router.push({
         path: this.$route.path,
         query
-      })
+      }).catch(err => console.error('Error updating query params:', err))
     },
 
     loadQueryParams () {
-      for (var key in this.$route.query){
+      for (var key in this.$route.query) {
         switch (key) {
           case 'sort':
             this.sort = this.parseSortString(this.$route.query[key] as string)
@@ -426,14 +370,14 @@ export default defineComponent({
       if (this.currentPage === 1) return
 
       this.currentPage--
-      this.loadData()
+      this.loadDataSafe()
     },
 
     nextPage () {
-      if(this.currentPage === this.getLastPage()) return
+      if (this.currentPage === this.getLastPage()) return
 
       this.currentPage++
-      this.loadData()
+      this.loadDataSafe()
     },
 
     getFirstRowCount () {
@@ -442,6 +386,11 @@ export default defineComponent({
 
     getLastRowCount () {
       return Math.min(this.currentPage * this.perPage, this.totalRecords)
+    },
+
+    loadDataSafe () {
+      this.loadData()
+        .catch(err => console.error('Error loading instance list:', err))
     },
 
     async loadData () {
@@ -490,148 +439,151 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
-  table {
-    width: 100%;
+table {
+  width: 100%;
+}
+
+th {
+  cursor: pointer;
+}
+
+td,
+th {
+  font-size: 0.8em;
+  vertical-align: middle !important;
+  border-top: 1px solid #dee2e6;
+  padding: 0.75em;
+
+  &:first-child {
+    padding-left: 0;
   }
 
-  th {
-    cursor: pointer;
+  &:last-child {
+    padding-right: 0;
+    text-align: right;
   }
+}
 
-  td, th {
-    font-size: 0.8em;
-    vertical-align: middle !important;
-    border-top: 1px solid #dee2e6;
-    padding: 0.75em;
+.name,
+.host {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-    &:first-child {
-      padding-left: 0;
-    }
+.name,
+.host,
+.version {
+  padding-right: 5px !important;
+}
 
-    &:last-child {
-      padding-right: 0;
-      text-align: right;
-    }
+.version {
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-cell {
+  padding: 0 !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+
+  &.health-icon {
+    margin-left: auto;
+    width: 20px !important;
+    height: 20px !important;
   }
+}
 
-  .name, .host {
-    max-width: 170px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.country-flag {
+  max-height: 20px;
+  display: flex;
+  align-items: center;
+}
 
-  .name, .host, .version {
-    padding-right: 5px !important;
-  }
+.top-text {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
 
-  .version {
-    max-width: 80px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+a,
+a:hover {
+  color: #e85d00;
+}
 
-  .icon-cell {
-    padding: 0 !important;
-    text-align: center !important;
-    vertical-align: middle !important;
+.below-table {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #909399;
+  margin-top: 20px;
+}
 
-    &.health-icon {
-      margin-left: auto;
-      width: 20px !important;
-      height: 20px !important;
-    }
-  }
-
-  .country-flag {
-    max-height: 20px;
-    display: flex;
-    align-items: center;
-  }
-
-  .top-text {
-    font-size: 14px;
-    margin-bottom: 20px;
-  }
-
-  a,
-  a:hover {
-    color: #e85d00;
-  }
-
-  .below-table {
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-    color: #909399;
-    margin-top: 20px;
-  }
-
-  .per-page {
-
-    select {
-      margin-left: 10px;
-      background: transparent;
-      border: none;
-      color: #606266;
-      font-weight: bold;
-    }
-  }
-
-  .pagination {
-    display: flex;
-  }
-
-  .total {
-    margin: 0 10px;
-  }
-
-  .previous,
-  .next {
-    display: flex;
-    cursor: pointer;
-    font-weight: bold;
+.per-page {
+  select {
+    margin-left: 10px;
+    background: transparent;
+    border: none;
     color: #606266;
+    font-weight: bold;
+  }
+}
 
-    &.disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+.pagination {
+  display: flex;
+}
 
-    &:not(.disabled):hover {
-      opacity: 0.8;
-    }
+.total {
+  margin: 0 10px;
+}
+
+.previous,
+.next {
+  display: flex;
+  cursor: pointer;
+  font-weight: bold;
+  color: #606266;
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
-  .mobile-sort {
-    display: none;
+  &:not(.disabled):hover {
+    opacity: 0.8;
+  }
+}
+
+.mobile-sort {
+  display: none;
+}
+
+.chevron {
+  border-radius: 15%;
+  position: relative;
+  margin: 0 8px;
+
+  &:after {
+    content: "";
+    position: absolute;
+    display: block;
+    left: 50%;
+    top: 50%;
+    margin-top: -6px;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
   }
 
-  .chevron {
-    border-radius: 15%;
-    position: relative;
-    margin: 0 8px;
-
-    &:after {
-      content: "";
-      position: absolute;
-      display: block;
-      left: 50%;
-      top: 50%;
-      margin-top: -6px;
-      border-top: 6px solid transparent;
-      border-bottom: 6px solid transparent;
-    }
-
-    &.left:after {
-      border-right: 6px solid #606266;
-      margin-left: -3px;
-    }
-
-    &.right:after {
-      border-left: 6px solid #606266;
-      margin-left: -3px;
-    }
+  &.left:after {
+    border-right: 6px solid #606266;
+    margin-left: -3px;
   }
+
+  &.right:after {
+    border-left: 6px solid #606266;
+    margin-left: -3px;
+  }
+}
 </style>

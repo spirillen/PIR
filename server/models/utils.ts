@@ -2,11 +2,11 @@ import { Order } from 'sequelize'
 import { Literal } from 'sequelize/types/utils'
 
 // Translate for example "-name" to [ [ 'name', 'DESC' ], [ 'id', 'ASC' ] ]
-function getSort (value: string, lastSort: Order, mappingColumns?: { [ id: string ]: Literal | string }) {
+function getSort (value: string, lastSort: Order, mappingColumns?: { [id: string]: Literal | string }) {
   let field: Literal | string
   let direction: 'ASC' | 'DESC'
 
-  if (value.substring(0, 1) === '-') {
+  if (value.startsWith('-')) {
     direction = 'DESC'
     field = value.substring(1)
   } else {
