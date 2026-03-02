@@ -16,4 +16,6 @@ export type InstanceFilters = {
   customizations?: InstanceCustomizations
   randomSortSeed?: string
   filterTag?: string
+
+  includeAllForFilterTag?: string
 }

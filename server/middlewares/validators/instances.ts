@@ -8,6 +8,7 @@ import { areValidationErrors } from './utils.js'
 const instancesListValidator = [
   query('signup').optional().isBoolean(),
   query('healthy').optional().isBoolean(),
+  query('includeAllForFilterTag').optional().isBoolean(),
   query('nsfwPolicy').optional().isArray(),
   query('languageOneOf').optional().isArray(),
   query('categoryOneOf').optional().isArray(),

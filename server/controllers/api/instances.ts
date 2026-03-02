@@ -1,7 +1,13 @@
 import * as express from 'express'
 import { globalStatsValidator } from '../../middlewares/validators/stats.js'
 import type { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
-import { GlobalStats, GlobalStatsHistory, InstanceConnectivityStats, InstanceStatsHistory } from '../../../shared/models/index.js'
+import {
+  GlobalStats,
+  GlobalStatsHistory,
+  InstanceConnectivityStats,
+  InstanceFilters,
+  InstanceStatsHistory
+} from '../../../shared/models/index.js'
 import { retryTransactionWrapper } from '../../helpers/database-utils.js'
 import { fetchInstance } from '../../helpers/instance-requests.js'
 import { logger } from '../../helpers/logger.js'
@@ -120,7 +126,7 @@ async function createInstance (options: {
 }
 
 async function listInstances (req: express.Request, res: express.Response) {
-  const options = {
+  const options: InstanceFilters = {
     start: req.query.start,
     count: req.query.count,
     sort: req.query.sort,
@@ -136,8 +142,10 @@ async function listInstances (req: express.Request, res: express.Response) {
     liveEnabled: req.query.liveEnabled,
     minUserQuota: req.query.minUserQuota,
     customizations: req.query.customizations,
+    randomSortSeed: req.query.randomSortSeed,
+
     filterTag: req.query.filterTag,
-    randomSortSeed: req.query.randomSortSeed
+    includeAllForFilterTag: req.query.includeAllForFilterTag
   }
 
   const resultList = await InstanceModel.listForApi(options)
@@ -146,7 +154,7 @@ async function listInstances (req: express.Request, res: express.Response) {
 }
 
 async function listInstanceHosts (req: express.Request, res: express.Response) {
-  const options = {
+  const options: InstanceFilters & { since?: string } = {
     start: req.query.start,
     count: req.query.count,
     sort: req.query.sort,
@@ -154,14 +162,19 @@ async function listInstanceHosts (req: express.Request, res: express.Response) {
     healthy: req.query.healthy,
     nsfwPolicy: req.query.nsfwPolicy,
     search: req.query.search,
-    categoriesOr: req.query.categoriesOr,
-    languagesOr: req.query.languagesOr,
+
+    // Deprecate *Or
+    categoryOneOf: req.query.categoriesOr ?? req.query.categoryOneOf,
+    languageOneOf: req.query.languagesOr ?? req.query.languageOneOf,
+
     minUserQuota: req.query.minUserQuota,
     liveEnabled: req.query.liveEnabled,
     customizations: req.query.customizations,
     since: req.query.since,
     filterTag: req.query.filterTag,
-    randomSortSeed: req.query.randomSortSeed
+    randomSortSeed: req.query.randomSortSeed,
+
+    includeAllForFilterTag: req.query.includeAllForFilterTag
   }
 
   const resultList = await InstanceModel.listForHostsApi(options)

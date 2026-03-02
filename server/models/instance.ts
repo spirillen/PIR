@@ -327,11 +327,13 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
   }
 
   private static buildWhereFilters (options: InstanceFilters) {
-    const whereAnd: WhereOptions[] = [
-      {
-        blacklisted: false
-      }
-    ]
+    const whereAnd: WhereOptions[] = !options.filterTag || options.includeAllForFilterTag !== 'true'
+      ? [
+        {
+          blacklisted: false
+        }
+      ]
+      : []
 
     if (options.healthy !== undefined) {
       const symbol = options.healthy === 'true' ? Op.gte : Op.lt
