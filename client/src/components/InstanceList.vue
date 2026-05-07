@@ -321,6 +321,9 @@ export default defineComponent({
 
     onSearchChanged () {
       this.setQueryParam('search', this.search)
+
+      this.currentPage = 1
+
       this.loadDataSafe()
     },
 
