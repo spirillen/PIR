@@ -22,7 +22,7 @@
           <div id="nav-collapse" class="collapse navbar-collapse">
             <ul class="navbar-nav ms-auto">
               <li class="nav-item">
-                <router-link class="nav-link" to="/instances" exact>Instances</router-link>
+                <router-link class="nav-link" to="/instances" exact>Platforms</router-link>
               </li>
 
               <li class="nav-item">
@@ -34,7 +34,7 @@
               </li>
 
               <li class="nav-item">
-                <a class="nav-link" :href="reportUrl" target="_blank">Report an instance</a>
+                <a class="nav-link" :href="reportUrl" target="_blank">Report a platform</a>
               </li>
             </ul>
           </div>

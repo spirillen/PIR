@@ -64,14 +64,14 @@ export default defineComponent({
         {
           main: {
             key: 'totalInstances',
-            label: 'Instances'
+            label: 'Platforms'
           },
           graph: {
             type: 'number' as const,
             data: [
               {
                 key: 'totalInstances',
-                label: 'Instances',
+                label: 'Platforms',
                 yAxis: 'left' as const
               }
             ]
