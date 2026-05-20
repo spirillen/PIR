@@ -5,7 +5,7 @@
 
     <div class="row">
       <div class="col-12 mb-2">
-        <input v-model="searchInput" type="text" class="form-control form-control-sm" placeholder="Search among instances">
+        <input v-model="searchInput" type="text" class="form-control form-control-sm" placeholder="Search among platforms">
       </div>
     </div>
 
@@ -57,7 +57,7 @@
         <div
           v-else-if="column.field === 'health'"
           class="icon-cell health-icon"
-          :title="'In recent days, the instance was available ' + props.row.health + '% of the time.'"
+          :title="'In recent days, the platform was available ' + props.row.health + '% of the time.'"
         >
           <smile v-if="getIconName(props.row.health) === 'smile'" :style="{ fill: getIconColor(props.row.health) }" />
           <meh v-if="getIconName(props.row.health) === 'meh'" :style="{ fill: getIconColor(props.row.health) }" />
@@ -393,7 +393,7 @@ export default defineComponent({
 
     loadDataSafe () {
       this.loadData()
-        .catch(err => console.error('Error loading instance list:', err))
+        .catch(err => console.error('Error loading platform list:', err))
     },
 
     async loadData () {
