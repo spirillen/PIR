@@ -15,6 +15,7 @@
   },
   "scripts": {
     "tsc": "tsc",
+    "dev": "npm run tsc && sh -c 'tsc -w --preserveWatchOutput & node --watch dist/server.js & cd client && npm run dev'",
     "lint": "eslint --ext .ts \"server/**/*.ts\" && cd client && npm run lint",
     "postinstall": "cd client/ && npm ci",
     "build": "tsc && cd ./client && npm run build",

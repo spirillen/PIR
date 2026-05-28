@@ -13,18 +13,10 @@ $ sudo -u postgres createuser -P peertube
 $ sudo -u postgres createdb -O peertube peertube_instances
 ```
 
-Then run simultaneously (for example with 3 terminals):
+Then run:
 
 ```terminal
-$ npm run tsc -- -w
-```
-
-```terminal
-$ node dist/server
-```
-
-```terminal
-$ cd client && npm run dev
+$ npm run dev
 ```
 
 Then open http://localhost:8080.
