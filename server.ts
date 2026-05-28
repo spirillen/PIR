@@ -4,8 +4,8 @@ if (isTestInstance()) {
 }
 
 import bodyParser from 'body-parser'
-import express from 'express'
 import cors from 'cors'
+import express from 'express'
 import morgan from 'morgan'
 import { join } from 'path'
 import { URL } from 'url'
@@ -15,6 +15,7 @@ import { logger } from './server/helpers/logger.js'
 import { API_VERSION, CONFIG } from './server/initializers/constants.js'
 // Initialize database and models
 import { initDatabaseModels, sequelizeTypescript } from './server/initializers/database.js'
+import { GlobalStatsHistoryCache } from './server/lib/global-stats-history-cache.js'
 import { RequestsScheduler } from './server/lib/requests-scheduler.js'
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -83,6 +84,7 @@ sequelizeTypescript.sync()
       logger.info('Server listening on port %d', port)
 
       RequestsScheduler.Instance.enable()
+      GlobalStatsHistoryCache.Instance.enable()
     })
   })
   .catch(err => logger.error({ err }, 'Cannot start application'))

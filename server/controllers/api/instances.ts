@@ -1,6 +1,5 @@
-import * as express from 'express'
-import { globalStatsValidator } from '../../middlewares/validators/stats.js'
 import type { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
+import * as express from 'express'
 import {
   GlobalStats,
   GlobalStatsHistory,
@@ -12,6 +11,7 @@ import { retryTransactionWrapper } from '../../helpers/database-utils.js'
 import { fetchInstance } from '../../helpers/instance-requests.js'
 import { logger } from '../../helpers/logger.js'
 import { getFormattedObjects } from '../../helpers/utils.js'
+import { GlobalStatsHistoryCache } from '../../lib/global-stats-history-cache.js'
 import { asyncMiddleware } from '../../middlewares/async.js'
 import { setDefaultPagination } from '../../middlewares/pagination.js'
 import { setDefaultSort } from '../../middlewares/sort.js'
@@ -24,6 +24,7 @@ import {
 } from '../../middlewares/validators/instances.js'
 import { paginationValidator } from '../../middlewares/validators/pagination.js'
 import { instanceHostsSortValidator, instancesSortValidator } from '../../middlewares/validators/sort.js'
+import { globalStatsValidator } from '../../middlewares/validators/stats.js'
 import { HistoryModel } from '../../models/history.js'
 import { InstanceModel } from '../../models/instance.js'
 
@@ -204,14 +205,18 @@ async function getInstanceStatsHistory (req: express.Request, res: express.Respo
 }
 
 async function getGlobalStatsHistory (req: express.Request, res: express.Response) {
+  const hasQueryParameters = Object.keys(req.query).length > 0
+
+  if (hasQueryParameters === false) {
+    const rows = await GlobalStatsHistoryCache.Instance.getOrGenerate()
+
+    return res.json({ data: rows } satisfies GlobalStatsHistory)
+  }
+
   const beforeDate = req.query.beforeDate
   const includeAll = req.query.includeAll
 
   const rows = await HistoryModel.getGlobalStatsHistory({ beforeDate, includeAll })
 
-  const result: GlobalStatsHistory = {
-    data: rows
-  }
-
-  return res.json(result)
+  return res.json({ data: rows } satisfies GlobalStatsHistory)
 }
