@@ -207,14 +207,14 @@ async function getInstanceStatsHistory (req: express.Request, res: express.Respo
 async function getGlobalStatsHistory (req: express.Request, res: express.Response) {
   const hasQueryParameters = Object.keys(req.query).length > 0
 
-  if (hasQueryParameters === false) {
+  const beforeDate = req.query.beforeDate
+  const includeAll = req.query.includeAll
+
+  if (hasQueryParameters === false || (!includeAll && !beforeDate)) {
     const rows = await GlobalStatsHistoryCache.Instance.getOrGenerate()
 
     return res.json({ data: rows } satisfies GlobalStatsHistory)
   }
-
-  const beforeDate = req.query.beforeDate
-  const includeAll = req.query.includeAll
 
   const rows = await HistoryModel.getGlobalStatsHistory({ beforeDate, includeAll })
 
