@@ -16,6 +16,8 @@ const instancesListValidator = [
 
   query('customizations').optional().isInt().toInt(),
 
+  query('minInstanceVersion').optional().matches(/^\d+\.\d+\.\d+$/).withMessage('Should be a valid semver version'),
+
   (req: express.Request, res: express.Response, next: express.NextFunction) => {
     logger.debug({ parameters: req.query }, 'Checking instances list parameters')
 

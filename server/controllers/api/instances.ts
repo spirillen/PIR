@@ -148,7 +148,8 @@ async function listInstances (req: express.Request, res: express.Response) {
     randomSortSeed: req.query.randomSortSeed,
 
     filterTag: req.query.filterTag,
-    includeAllForFilterTag: req.query.includeAllForFilterTag
+    includeAllForFilterTag: req.query.includeAllForFilterTag,
+    minInstanceVersion: req.query.minInstanceVersion
   }
 
   const resultList = await InstanceModel.listForApi(options)
@@ -177,7 +178,8 @@ async function listInstanceHosts (req: express.Request, res: express.Response) {
     filterTag: req.query.filterTag,
     randomSortSeed: req.query.randomSortSeed,
 
-    includeAllForFilterTag: req.query.includeAllForFilterTag
+    includeAllForFilterTag: req.query.includeAllForFilterTag,
+    minInstanceVersion: req.query.minInstanceVersion
   }
 
   const resultList = await InstanceModel.listForHostsApi(options)

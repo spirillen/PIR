@@ -18,4 +18,5 @@ export type InstanceFilters = {
   filterTag?: string
 
   includeAllForFilterTag?: string
+  minInstanceVersion?: string
 }

@@ -455,6 +455,14 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       })
     }
 
+    if (options.minInstanceVersion) {
+      const escapedVersion = InstanceModel.sequelize.escape(options.minInstanceVersion)
+
+      whereAnd.push(
+        literal(`string_to_array(config->>'serverVersion', '.')::int[] >= string_to_array(${escapedVersion}, '.')::int[]`)
+      )
+    }
+
     return whereAnd
   }
 

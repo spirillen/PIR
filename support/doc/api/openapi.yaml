@@ -51,6 +51,7 @@ paths:
       - $ref: '#/components/parameters/signup'
       - $ref: '#/components/parameters/healthy'
       - $ref: '#/components/parameters/customizations'
+      - $ref: '#/components/parameters/minInstanceVersion'
       responses:
         '200':
           description: successful operation
@@ -169,6 +170,15 @@ components:
         - `16`: instance homepage
       schema:
         type: integer
+    minInstanceVersion:
+      name: minInstanceVersion
+      in: query
+      required: false
+      description: >
+        Only return instances with a server version greater than or equal to the given semver version (e.g. `8.2.0`)
+      schema:
+        type: string
+        pattern: '^\d+\.\d+\.\d+$'
   schemas:
     Instance:
       type: object
