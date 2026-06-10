@@ -4,6 +4,7 @@ import {
   GlobalStats,
   GlobalStatsHistory,
   InstanceConnectivityStats,
+  InstanceCustomizations,
   InstanceFilters,
   InstanceStatsHistory
 } from '../../../shared/models/index.js'
@@ -118,7 +119,8 @@ async function createInstance (options: {
     config,
     stats,
     about,
-    connectivityStats
+    connectivityStats,
+    customizations: InstanceCustomizations.NONE
   })
 
   logger.info('Instance %s created.', host)
