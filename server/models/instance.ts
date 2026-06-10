@@ -459,7 +459,10 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       const escapedVersion = InstanceModel.sequelize.escape(options.minInstanceVersion)
 
       whereAnd.push(
-        literal(`string_to_array(config->>'serverVersion', '.')::int[] >= string_to_array(${escapedVersion}, '.')::int[]`)
+        literal(
+          // eslint-disable-next-line max-len
+          `string_to_array(regexp_replace(config->>'serverVersion', '^([0-9]+\\.[0-9]+\\.[0-9]+).*$', '\x01'), '.')::int[] >= string_to_array(${escapedVersion}, '.')::int[]`
+        )
       )
     }
 
