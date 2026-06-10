@@ -461,7 +461,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       whereAnd.push(
         literal(
           // eslint-disable-next-line max-len
-          `string_to_array(regexp_replace(config->>'serverVersion', '^([0-9]+\\.[0-9]+\\.[0-9]+).*$', '\x01'), '.')::int[] >= string_to_array(${escapedVersion}, '.')::int[]`
+          `string_to_array(regexp_replace(config->>'serverVersion', '^([0-9]+\\.[0-9]+\\.[0-9]+).*$', '\\1'), '.')::int[] >= string_to_array(${escapedVersion}, '.')::int[]`
         )
       )
     }
