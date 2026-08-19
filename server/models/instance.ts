@@ -252,7 +252,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       'SUM((stats->>\'totalUsers\')::integer) as "totalUsers", ' +
       'SUM((stats->>\'totalLocalVideos\')::integer) as "totalVideos", ' +
       'SUM((stats->>\'totalLocalVideoComments\')::integer) as "totalVideoComments", ' +
-      'SUM((stats->>\'totalLocalVideoViews\')::integer) as "totalVideoViews", ' +
+      'SUM((stats->>\'totalLocalVideoViews\')::bigint) as "totalVideoViews", ' +
       'SUM((stats->>\'totalLocalVideoFilesSize\')::bigint) as "totalVideoFilesSize", ' +
       'SUM((stats->>\'totalDailyActiveUsers\')::integer) as "totalDailyActiveUsers", ' +
       'SUM((stats->>\'totalWeeklyActiveUsers\')::integer) as "totalWeeklyActiveUsers", ' +
