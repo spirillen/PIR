@@ -121,8 +121,8 @@ export class HistoryModel extends Model<Partial<HistoryModel>> {
             totalMonthlyActiveUsers: res.totalMonthlyActiveUsers,
             totalVideos: res.totalVideos,
             totalVideoComments: res.totalVideoComments,
-            totalVideoViews: res.totalVideoViews,
-            totalVideoFilesSize: res.totalVideoFilesSize
+            totalVideoViews: +res.totalVideoViews,
+            totalVideoFilesSize: +res.totalVideoFilesSize
           }
         }))
       )

@@ -299,8 +299,8 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       totalMonthlyActiveUsers: firstResStats.totalMonthlyActiveUsers,
       totalVideos: firstResStats.totalVideos,
       totalVideoComments: firstResStats.totalVideoComments,
-      totalVideoViews: firstResStats.totalVideoViews,
-      totalVideoFilesSize: firstResStats.totalVideoFilesSize,
+      totalVideoViews: +firstResStats.totalVideoViews,
+      totalVideoFilesSize: +firstResStats.totalVideoFilesSize,
 
       totalInstancesWithAllowedSignup: firstResStats.totalInstancesWithAllowedSignup,
 
