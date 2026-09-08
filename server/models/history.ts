@@ -96,7 +96,7 @@ export class HistoryModel extends Model<Partial<HistoryModel>> {
       'SUM(("history".stats->>\'totalUsers\')::integer) as "totalUsers", ' +
       'SUM(("history".stats->>\'totalLocalVideos\')::integer) as "totalVideos", ' +
       'SUM(("history".stats->>\'totalLocalVideoComments\')::integer) as "totalVideoComments", ' +
-      'SUM(("history".stats->>\'totalLocalVideoViews\')::integer) as "totalVideoViews", ' +
+      'SUM(("history".stats->>\'totalLocalVideoViews\')::bigint) as "totalVideoViews", ' +
       'SUM(("history".stats->>\'totalLocalVideoFilesSize\')::bigint) as "totalVideoFilesSize", ' +
       'SUM(("history".stats->>\'totalDailyActiveUsers\')::integer) as "totalDailyActiveUsers", ' +
       'SUM(("history".stats->>\'totalWeeklyActiveUsers\')::integer) as "totalWeeklyActiveUsers", ' +
