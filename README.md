@@ -2,8 +2,10 @@
 
 ## Dev
 
+This project uses [pnpm](https://pnpm.io/) 12 (see the `packageManager` field in `package.json`).
+
 ```terminal
-$ npm ci
+$ pnpm install --frozen-lockfile
 ```
 
 Initialize the database:
@@ -16,7 +18,7 @@ $ sudo -u postgres createdb -O peertube peertube_instances
 Then run:
 
 ```terminal
-$ npm run dev
+$ pnpm run dev
 ```
 
 Then open http://localhost:8080.
@@ -26,8 +28,8 @@ Then open http://localhost:8080.
 In the root of the cloned repo:
 
 ```terminal
-$ npm ci
-$ npm run build
+$ pnpm install --frozen-lockfile
+$ pnpm run build
 $ sudo -u postgres createuser -P peertube
 $ sudo -u postgres createdb -O peertube peertube_instances
 $ node dist/server.js

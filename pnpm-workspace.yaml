@@ -1,0 +1,7 @@
+packages:
+  - client
+
+allowBuilds:
+  esbuild: true
+  '@parcel/watcher': false
+  es5-ext: false
