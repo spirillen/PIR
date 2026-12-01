@@ -1,8 +1,3 @@
-import { isTestInstance } from './server/helpers/core-utils.js'
-if (isTestInstance()) {
-  require('source-map-support').install()
-}
-
 import bodyParser from 'body-parser'
 import cors from 'cors'
 import express from 'express'
@@ -23,8 +18,23 @@ const __dirname = new URL('.', import.meta.url).pathname
 
 const app = express()
 app.set('trust proxy', 'loopback, uniquelocal')
+// Express 5 defaults to the "simple" parser, keep supporting qs syntax (nsfwPolicy[]=...)
+app.set('query parser', 'extended')
 
 initDatabaseModels(false)
+
+// Express 5 makes req.query a getter that re-parses the URL on each access
+// Make it writable so our middlewares and express-validator sanitizers (toInt, toBoolean...) can update it
+app.use((req, _res, next) => {
+  Object.defineProperty(req, 'query', {
+    value: req.query,
+    writable: true,
+    enumerable: true,
+    configurable: true
+  })
+
+  return next()
+})
 
 app.use(morgan('combined', {
   stream: { write: logger.info.bind(logger) }
@@ -51,7 +61,7 @@ app.use('/assets/', express.static(join(__dirname, '../client/dist/assets')))
 app.use('/css/', express.static(join(__dirname, '../client/dist/css')))
 app.use('/img/', express.static(join(__dirname, '../client/dist/img')))
 
-app.use('/*', function (req, res) {
+app.use('/{*splat}', function (req, res) {
   return res.sendFile(join(__dirname, '../client/dist/index.html'))
 })
 

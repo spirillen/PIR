@@ -9,7 +9,6 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        api: 'modern-compiler',
         // FIXME: Wait for bootstrap upgrade that fixes deprecated sass utils
         silenceDeprecations: [ 'import', 'color-functions', 'global-builtin', 'if-function' ]
       }

@@ -9,7 +9,7 @@ const apiRouter = express.Router()
 apiRouter.use('/', configRouter)
 apiRouter.use('/instances', instancesRouter)
 apiRouter.use('/admin', adminRouter)
-apiRouter.use('/*', badRequest)
+apiRouter.use('/{*splat}', badRequest)
 
 // ---------------------------------------------------------------------------
 

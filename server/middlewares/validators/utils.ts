@@ -30,7 +30,7 @@ function checkSort (sortableColumns: string[]) {
 }
 
 function createSortableColumns (sortableColumns: string[]) {
-  const sortableColumnDesc = sortableColumns.map(sortableColumn => '-' + sortableColumn)
+  const sortableColumnDesc = sortableColumns.map(sortableColumn => `-${sortableColumn}`)
 
   return sortableColumns.concat(sortableColumnDesc)
 }

@@ -52,13 +52,15 @@ export default defineComponent({
   },
 
   data () {
+    const statsWeek: Record<string, ChartData<'line'>> = {}
+
     return {
       beforeDate: '',
 
       stats: null as GlobalStats,
       statsHistory: null as GlobalStatsHistory,
 
-      statsWeek: {} as Record<string, ChartData<'line'>>,
+      statsWeek,
 
       cards: [
         {

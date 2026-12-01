@@ -113,7 +113,7 @@ export default defineConfig([
       'no-console': 'off',
       '@typescript-eslint/dot-notation': 'off',
       '@typescript-eslint/method-signature-style': 'off',
-      'eslint-comments/require-description': 'off',
+      '@eslint-community/eslint-comments/require-description': 'off',
       'max-lines': 'off',
       '@typescript-eslint/no-misused-spread': 'off',
       'consistent-this': 'off',
@@ -157,7 +157,15 @@ export default defineConfig([
       'prefer-spread': 'off',
       'import/enforce-node-protocol-usage': 'off',
       'prefer-spread': 'off',
-      'prefer-named-capture-group': 'off'
+      'prefer-named-capture-group': 'off',
+      // Would change regex semantics
+      'require-unicode-regexp': 'off',
+      // Requires strictNullChecks
+      '@typescript-eslint/no-useless-default-assignment': 'off',
+      // Same as no-misused-promises checksVoidReturn
+      '@typescript-eslint/strict-void-return': 'off',
+      // False positives with express res.locals
+      'require-atomic-updates': 'off'
     },
 
     languageOptions: {

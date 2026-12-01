@@ -43,7 +43,7 @@ async function fetchInstanceStats (host: string) {
     connectivityStats: {
       supportsIPv6,
       country
-    } as InstanceConnectivityStats
+    } satisfies InstanceConnectivityStats
   }
 }
 

@@ -26,11 +26,11 @@ async function generateInstancesFeed (req: express.Request, res: express.Respons
     description: 'Instances feed',
     id: CONFIG.WEBSERVER.URL,
     link: CONFIG.WEBSERVER.URL,
-    favicon: CONFIG.WEBSERVER.URL + '/client/favicon.png',
+    favicon: `${CONFIG.WEBSERVER.URL}/img/favicon.png`,
     copyright: '',
     generator: `Toraifōsu`, // ^.~
     feedLinks: {
-      atom: `${CONFIG.WEBSERVER.URL}/feeds/instances/atom`
+      atom: `${CONFIG.WEBSERVER.URL}/feeds/atom/instances`
     }
   })
 
@@ -39,7 +39,8 @@ async function generateInstancesFeed (req: express.Request, res: express.Respons
 
     feed.addItem({
       title: instance.name,
-      id: instance.host,
+      // Must be a valid URL since feed v6
+      id: `https://${instance.host}`,
       link: `https://${instance.host}`,
       content: instance.shortDescription,
       date: instanceModel.createdAt
