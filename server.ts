@@ -14,7 +14,7 @@ import { feedsRouter } from './server/controllers/feeds.js'
 import { logger } from './server/helpers/logger.js'
 import { API_VERSION, CONFIG } from './server/initializers/constants.js'
 // Initialize database and models
-import { initDatabaseModels, sequelizeTypescript } from './server/initializers/database.js'
+import { applyDatabaseTweaks, initDatabaseModels, sequelizeTypescript } from './server/initializers/database.js'
 import { GlobalStatsHistoryCache } from './server/lib/global-stats-history-cache.js'
 import { RequestsScheduler } from './server/lib/requests-scheduler.js'
 
@@ -78,6 +78,7 @@ app.use(function (err, req, res, next) {
 const port = CONFIG.LISTEN.PORT
 
 sequelizeTypescript.sync()
+  .then(() => applyDatabaseTweaks())
   .then(() => {
     // ----------- Make the server listening -----------
     app.listen(port, () => {

@@ -198,15 +198,42 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       customizations |= InstanceCustomizations.AVATAR
     }
 
-    return InstanceModel.update({
-      config,
-      stats,
-      about,
-      categories,
-      languages,
-      connectivityStats,
-      customizations
-    }, { where: { id } })
+    // Keep the existing JSONB value if it did not change: PG then reuses the existing TOAST data instead of compressing/writing it again
+    // config and about are big and rarely change
+    const keepIfUnchanged = (column: string, param: string) => {
+      return `"${column}" = CASE WHEN ${param}::jsonb IS NULL OR "${column}" = ${param}::jsonb THEN "${column}" ELSE ${param}::jsonb END`
+    }
+
+    const query = 'UPDATE "instance" SET ' +
+      `${keepIfUnchanged('config', '$config')}, ` +
+      `${keepIfUnchanged('about', '$about')}, ` +
+      `${keepIfUnchanged('stats', '$stats')}, ` +
+      '"connectivityStats" = $connectivityStats::jsonb, ' +
+      '"categories" = $categories::integer[], ' +
+      '"languages" = $languages::text[], ' +
+      '"customizations" = $customizations, ' +
+      '"updatedAt" = now() ' +
+      'WHERE "id" = $id'
+
+    const toJSONParam = (value: any) => {
+      return value === undefined || value === null
+        ? null
+        : JSON.stringify(value)
+    }
+
+    return InstanceModel.sequelize.query(query, {
+      type: QueryTypes.UPDATE,
+      bind: {
+        id,
+        config: toJSONParam(config),
+        about: toJSONParam(about),
+        stats: toJSONParam(stats),
+        connectivityStats: toJSONParam(connectivityStats),
+        categories,
+        languages,
+        customizations
+      }
+    })
   }
 
   static async removeBadInstances () {
@@ -487,7 +514,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
     const instancesString = instances.map(id => id.toString()).join(',')
 
     const query = `UPDATE "instance" SET "score" = LEAST("score" + ${value}, ${INSTANCE_SCORE.MAX}) ` +
-      'WHERE id IN (' + instancesString + ')'
+      `WHERE id IN (${instancesString})`
 
     const options = {
       type: QueryTypes.BULKUPDATE

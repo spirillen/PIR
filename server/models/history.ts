@@ -8,7 +8,8 @@ import { InstanceModel } from './instance.js'
   tableName: 'history',
   indexes: [
     {
-      fields: [ 'instanceId' ]
+      // Also used by the FK cascade delete (leading column)
+      fields: [ 'instanceId', 'createdAt' ]
     },
     {
       fields: [ 'createdAt' ]
@@ -38,31 +39,19 @@ export class HistoryModel extends Model<Partial<HistoryModel>> {
   })
   Instance: InstanceModel
 
-  static doesTodayHistoryExist (instanceId: number) {
-    const today = new Date()
-    today.setHours(0, 0, 0)
-
-    const query = 'SELECT 1 FROM "history" WHERE "instanceId" = $instanceId AND DATE("createdAt") = CURRENT_DATE LIMIT 1'
-    const options = {
-      type: QueryTypes.SELECT,
-      bind: { instanceId },
-      raw: true
-    }
-
-    return HistoryModel.sequelize.query(query, options)
-      .then((results: any[]) => {
-        return results.length === 1
-      })
-  }
-
-  static async addEntryIfNeeded (instanceId: number, stats: ServerStats) {
+  static addEntryIfNeeded (instanceId: number, stats: ServerStats) {
     // Only add 1 entry per day
-    const exists = await HistoryModel.doesTodayHistoryExist(instanceId)
-    if (exists) return
+    // Use a "createdAt" range (and not DATE("createdAt")) so the ("instanceId", "createdAt") index can be used
+    const query = 'INSERT INTO "history" ("stats", "instanceId", "createdAt", "updatedAt") ' +
+      'SELECT $stats::jsonb, $instanceId, now(), now() ' +
+      'WHERE NOT EXISTS (' +
+      'SELECT 1 FROM "history" ' +
+      'WHERE "instanceId" = $instanceId AND "createdAt" >= CURRENT_DATE AND "createdAt" < CURRENT_DATE + 1' +
+      ')'
 
-    return HistoryModel.create({
-      stats,
-      instanceId
+    return HistoryModel.sequelize.query(query, {
+      type: QueryTypes.INSERT,
+      bind: { instanceId, stats: JSON.stringify(stats) }
     })
   }
 
@@ -84,32 +73,46 @@ export class HistoryModel extends Model<Partial<HistoryModel>> {
   }) {
     const { beforeDate, includeAll } = options
 
-    const createdBefore = beforeDate && `'${beforeDate}'::date` || 'now()'
+    const createdBefore = beforeDate
+      ? '$beforeDate::date'
+      : 'now()'
 
     const mainWhere = includeAll === true
       ? '"instance"."score" > 0 AND'
       : '"instance"."blacklisted" IS FALSE AND'
 
+    // "stats" is compressed by PostgreSQL: use jsonb_to_record to decompress it only once per row
+    // (each ->> operator would decompress the whole JSON again)
     const query = 'SELECT ' +
       'DATE("history"."createdAt") as "date", ' +
       'COUNT(*) as "totalInstances", ' +
-      'SUM(("history".stats->>\'totalUsers\')::integer) as "totalUsers", ' +
-      'SUM(("history".stats->>\'totalLocalVideos\')::integer) as "totalVideos", ' +
-      'SUM(("history".stats->>\'totalLocalVideoComments\')::integer) as "totalVideoComments", ' +
-      'SUM(("history".stats->>\'totalLocalVideoViews\')::bigint) as "totalVideoViews", ' +
-      'SUM(("history".stats->>\'totalLocalVideoFilesSize\')::bigint) as "totalVideoFilesSize", ' +
-      'SUM(("history".stats->>\'totalDailyActiveUsers\')::integer) as "totalDailyActiveUsers", ' +
-      'SUM(("history".stats->>\'totalWeeklyActiveUsers\')::integer) as "totalWeeklyActiveUsers", ' +
-      'SUM(("history".stats->>\'totalMonthlyActiveUsers\')::integer) as "totalMonthlyActiveUsers" ' +
+      'SUM("s"."totalUsers") as "totalUsers", ' +
+      'SUM("s"."totalLocalVideos") as "totalVideos", ' +
+      'SUM("s"."totalLocalVideoComments") as "totalVideoComments", ' +
+      'SUM("s"."totalLocalVideoViews") as "totalVideoViews", ' +
+      'SUM("s"."totalLocalVideoFilesSize") as "totalVideoFilesSize", ' +
+      'SUM("s"."totalDailyActiveUsers") as "totalDailyActiveUsers", ' +
+      'SUM("s"."totalWeeklyActiveUsers") as "totalWeeklyActiveUsers", ' +
+      'SUM("s"."totalMonthlyActiveUsers") as "totalMonthlyActiveUsers" ' +
       'FROM "history" ' +
       'INNER JOIN "instance" ON "history"."instanceId" = "instance"."id" ' +
+      'CROSS JOIN LATERAL jsonb_to_record("history"."stats") AS "s"(' +
+      '"totalUsers" integer, "totalLocalVideos" integer, "totalLocalVideoComments" integer, ' +
+      '"totalLocalVideoViews" bigint, "totalLocalVideoFilesSize" bigint, "totalDailyActiveUsers" integer, ' +
+      '"totalWeeklyActiveUsers" integer, "totalMonthlyActiveUsers" integer' +
+      ') ' +
       `WHERE ${mainWhere} ` +
       `"history"."createdAt" < ${createdBefore} ` +
       `AND "history"."createdAt" > ${createdBefore} - interval '${MAX_HISTORY_SIZE} day' ` +
       'GROUP BY DATE("history"."createdAt") ' +
       'ORDER BY DATE("history"."createdAt") DESC'
 
-    return InstanceModel.sequelize.query(query, { type: QueryTypes.SELECT })
+    return InstanceModel.sequelize.query(query, {
+      type: QueryTypes.SELECT,
+      bind: beforeDate
+        ? { beforeDate }
+        : undefined
+    })
       .then((results: any[]) =>
         results.map(res => ({
           date: res.date,

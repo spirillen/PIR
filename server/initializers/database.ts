@@ -27,7 +27,7 @@ const sequelizeTypescript = new SequelizeTypescript({
 
     let newMessage = message
     if (isTestInstance() === true && benchmark !== undefined) {
-      newMessage += ' | ' + benchmark + 'ms'
+      newMessage += ` | ${benchmark}ms`
     }
 
     logger.debug(newMessage)
@@ -43,9 +43,26 @@ function initDatabaseModels (silent: boolean) {
   if (!silent) logger.info('Database %s is ready.', dbname)
 }
 
+async function applyDatabaseTweaks () {
+  // Instances are updated every scheduler run: leave free space in heap pages so updates are HOT
+  // The table is small so the space overhead is negligible
+  await sequelizeTypescript.query('ALTER TABLE "instance" SET (fillfactor = 50)')
+
+  // Without these statistics, PostgreSQL estimates way too many groups for DATE("createdAt")
+  const [ statsResult ] = await sequelizeTypescript.query(
+    'SELECT 1 FROM "pg_statistic_ext" WHERE "stxname" = \'history_created_at_date\''
+  )
+
+  if (statsResult.length === 0) {
+    await sequelizeTypescript.query('CREATE STATISTICS IF NOT EXISTS "history_created_at_date" ON (date("createdAt")) FROM "history"')
+    await sequelizeTypescript.query('ANALYZE "history"')
+  }
+}
+
 // ---------------------------------------------------------------------------
 
 export {
+  applyDatabaseTweaks,
   initDatabaseModels,
   sequelizeTypescript
 }
