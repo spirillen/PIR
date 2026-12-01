@@ -38,15 +38,28 @@ async function generateInstancesFeed (req: express.Request, res: express.Respons
     const instance = instanceModel.toFormattedJSON()
 
     feed.addItem({
-      title: instance.name,
+      title: escapeHTML(instance.name) || instance.host,
       // Must be a valid URL since feed v6
       id: `https://${instance.host}`,
       link: `https://${instance.host}`,
-      content: instance.shortDescription,
+      content: escapeHTML(instance.shortDescription),
       date: instanceModel.createdAt
     })
   })
 
   res.set('Content-Type', 'application/atom+xml')
   return res.send(feed.atom1()).end()
+}
+
+// Remote instance texts are plain text, but the feed declares them as HTML in CDATA sections
+// Escaping also removes "]]>" sequences that xml-js does not correctly escape (it only replaces the first occurrence)
+function escapeHTML (value: unknown) {
+  if (typeof value !== 'string') return ''
+
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }

@@ -294,21 +294,26 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
       `${where} ` +
       'GROUP BY (config->>\'serverVersion\')'
 
-    const queryPlugins = 'WITH "pluginConfig" AS ' +
-      '(SELECT jsonb_array_elements(config->\'plugin\'->\'registered\') AS "json" FROM instance) ' +
+    // Check the JSON type: jsonb_array_elements() fails on non array values
+    const queryPlugins = 'WITH "pluginConfig" AS (' +
+      'SELECT jsonb_array_elements(config->\'plugin\'->\'registered\') AS "json" FROM instance ' +
+      `${where} AND jsonb_typeof(config->'plugin'->'registered') = 'array'` +
+      ') ' +
       'SELECT COUNT(*) AS "total", "json"->\'name\' AS "name" ' +
       'FROM "pluginConfig" ' +
       'GROUP BY "name"'
 
-    const queryThemes = 'WITH "themeConfig" AS ' +
-      '(SELECT jsonb_array_elements(config->\'theme\'->\'registered\') AS "json" FROM instance) ' +
+    const queryThemes = 'WITH "themeConfig" AS (' +
+      'SELECT jsonb_array_elements(config->\'theme\'->\'registered\') AS "json" FROM instance ' +
+      `${where} AND jsonb_typeof(config->'theme'->'registered') = 'array'` +
+      ') ' +
       'SELECT COUNT(*) AS "total", "json"->\'name\' AS "name" ' +
       'FROM "themeConfig" ' +
       'GROUP BY "name"'
 
     const queryCountries = 'SELECT COUNT(*) as "total", "connectivityStats"->\'country\' AS "country" ' +
       'FROM "instance" ' +
-      'WHERE "connectivityStats"->\'country\' IS NOT NULL ' +
+      `${where} AND "connectivityStats"->'country' IS NOT NULL ` +
       'GROUP BY "country"'
 
     const promises = [ queryStats, queryVersions, queryPlugins, queryThemes, queryCountries ]
@@ -546,56 +551,54 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
   }
 
   toFormattedJSON (): Instance {
+    // config and stats come from remote instances: do not assume their structure
+    const config: any = this.config ?? {}
+    const stats: any = this.stats ?? {}
+
     return {
       id: this.id,
       host: this.host,
 
       // config
-      name: this.config.instance.name,
-      shortDescription: this.config.instance.shortDescription,
-      version: this.config.serverVersion,
+      name: config.instance?.name,
+      shortDescription: config.instance?.shortDescription,
+      version: config.serverVersion,
 
-      signupAllowed: this.config.signup.allowed,
-      signupRequiresApproval: this.config.signup.requiresApproval || false,
+      signupAllowed: config.signup?.allowed,
+      signupRequiresApproval: config.signup?.requiresApproval || false,
 
-      userVideoQuota: this.config.user?.videoQuota,
+      userVideoQuota: config.user?.videoQuota,
 
-      liveEnabled: this.config.live
-        ? this.config.live.enabled
-        : false,
+      liveEnabled: config.live?.enabled ?? false,
 
       categories: this.categories,
       languages: this.languages,
 
-      autoBlacklistUserVideosEnabled: this.config.autoBlacklist
-        ? this.config.autoBlacklist.videos.ofUsers.enabled
-        : false,
+      autoBlacklistUserVideosEnabled: config.autoBlacklist?.videos?.ofUsers?.enabled ?? false,
 
-      defaultNSFWPolicy: this.config.instance.defaultNSFWPolicy,
-      isNSFW: this.config.instance.isNSFW,
+      defaultNSFWPolicy: config.instance?.defaultNSFWPolicy,
+      isNSFW: config.instance?.isNSFW,
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      avatars: this.formatActorImage(this.host, (this.config.instance as any).avatars),
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      banners: this.formatActorImage(this.host, (this.config.instance as any).banners),
+      avatars: this.formatActorImage(this.host, config.instance?.avatars),
+      banners: this.formatActorImage(this.host, config.instance?.banners),
 
       // stats
-      totalUsers: this.stats.totalUsers,
-      totalVideos: this.stats.totalVideos,
-      totalLocalVideos: this.stats.totalLocalVideos,
-      totalInstanceFollowers: this.stats.totalInstanceFollowers,
-      totalInstanceFollowing: this.stats.totalInstanceFollowing,
+      totalUsers: stats.totalUsers,
+      totalVideos: stats.totalVideos,
+      totalLocalVideos: stats.totalLocalVideos,
+      totalInstanceFollowers: stats.totalInstanceFollowers,
+      totalInstanceFollowing: stats.totalInstanceFollowing,
 
-      totalModerators: (this.stats as any).totalModerators,
-      totalAdmins: (this.stats as any).totalAdmins,
+      totalModerators: stats.totalModerators,
+      totalAdmins: stats.totalAdmins,
 
-      averageRegistrationRequestResponseTimeMs: (this.stats as any).averageRegistrationRequestResponseTimeMs,
-      totalRegistrationRequestsProcessed: (this.stats as any).totalRegistrationRequestsProcessed,
-      totalRegistrationRequests: (this.stats as any).totalRegistrationRequests,
+      averageRegistrationRequestResponseTimeMs: stats.averageRegistrationRequestResponseTimeMs,
+      totalRegistrationRequestsProcessed: stats.totalRegistrationRequestsProcessed,
+      totalRegistrationRequests: stats.totalRegistrationRequests,
 
-      averageAbuseResponseTimeMs: (this.stats as any).averageAbuseResponseTimeMs,
-      totalAbusesProcessed: (this.stats as any).totalAbusesProcessed,
-      totalAbuses: (this.stats as any).totalAbuses,
+      averageAbuseResponseTimeMs: stats.averageAbuseResponseTimeMs,
+      totalAbusesProcessed: stats.totalAbusesProcessed,
+      totalAbuses: stats.totalAbuses,
 
       // connectivity
       supportsIPv6: this.connectivityStats ? this.connectivityStats.supportsIPv6 : undefined,
@@ -611,7 +614,8 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
   private formatActorImage (host: string, actorImages: ActorImage[]) {
     if (!Array.isArray(actorImages)) return []
 
-    return actorImages.map(i => ({
+    // Ensure the path cannot change the URL authority (https://host@evil.example)
+    return actorImages.filter(i => typeof i?.path === 'string' && i.path.startsWith('/')).map(i => ({
       width: i.width,
       url: `https://${host}${i.path}`
     }))

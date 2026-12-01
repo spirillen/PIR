@@ -44,14 +44,12 @@ const instanceHostsValidator = [
 ]
 
 const instancesAddValidator = [
-  body('host').custom(isHostValid).withMessage('Should have a valid host'),
+  body('host').custom(isHostValid).withMessage('Should have a valid host').toLowerCase(),
 
   async (req: express.Request, res: express.Response, next: express.NextFunction) => {
     logger.debug({ parameters: req.body }, 'Checking instances add parameters')
 
     if (areValidationErrors(req, res)) return
-
-    req.body.host = (req.body.host || '').toLowerCase()
 
     const instance = await InstanceModel.loadByHost(req.body.host)
 
@@ -69,7 +67,7 @@ const instancesAddValidator = [
 ]
 
 const instanceGetValidator = [
-  param('host').custom(isHostValid).withMessage('Should have a valid host'),
+  param('host').custom(isHostValid).withMessage('Should have a valid host').toLowerCase(),
 
   async (req: express.Request<{ host: string }>, res: express.Response, next: express.NextFunction) => {
     logger.debug({ parameters: req.params }, 'Checking instance get parameters')

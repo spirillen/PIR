@@ -1,5 +1,6 @@
 import type { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import * as express from 'express'
+import { UniqueConstraintError } from 'sequelize'
 import {
   GlobalStats,
   GlobalStatsHistory,
@@ -9,7 +10,7 @@ import {
   InstanceStatsHistory
 } from '../../../shared/models/index.js'
 import { retryTransactionWrapper } from '../../helpers/database-utils.js'
-import { fetchInstance } from '../../helpers/instance-requests.js'
+import { fetchInstance, InvalidRemoteInstanceError } from '../../helpers/instance-requests.js'
 import { logger } from '../../helpers/logger.js'
 import { getFormattedObjects } from '../../helpers/utils.js'
 import { GlobalStatsHistoryCache } from '../../lib/global-stats-history-cache.js'
@@ -83,11 +84,14 @@ async function createInstanceRetryWrapper (req: express.Request, res: express.Re
     about = res.about
     connectivityStats = res.connectivityStats
   } catch (err) {
-    logger.warn(err)
+    logger.warn({ err }, `Cannot fetch instance ${host}`)
 
+    // Do not leak network errors (host resolution, connection refused...) that would help to scan internal networks
     return res.status(409)
       .json({
-        error: err.message
+        error: err instanceof InvalidRemoteInstanceError
+          ? err.message
+          : 'Cannot fetch information from this host. Are you sure this is a reachable PeerTube instance?'
       })
   }
 
@@ -95,7 +99,22 @@ async function createInstanceRetryWrapper (req: express.Request, res: express.Re
     arguments: [ { host, config, stats, connectivityStats, about } ],
     errorMessage: 'Cannot insert the instance with many retries.'
   }
-  const instance = await retryTransactionWrapper(createInstance, options)
+
+  let instance: InstanceModel
+
+  try {
+    instance = await retryTransactionWrapper(createInstance, options)
+  } catch (err) {
+    // The instance may have been created by a concurrent request while we were fetching it
+    if (err instanceof UniqueConstraintError) {
+      return res.status(409)
+        .json({
+          error: `Instance ${host} was already added.`
+        })
+    }
+
+    throw err
+  }
 
   return res.json({
     instance: {

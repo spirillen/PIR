@@ -40,9 +40,11 @@ export const adminSetFilterTagsValidator = [
 ]
 
 export const adminGetInstanceByHostValidator = [
-  body('host').custom(isHostValid).withMessage('Should have a valid host'),
+  body('host').custom(isHostValid).withMessage('Should have a valid host').toLowerCase(),
 
   async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (areValidationErrors(req, res)) return
+
     const instance = await InstanceModel.loadByHost(req.body.host)
     if (!instance) {
       return res.status(404).json({ error: `Instance not found` })

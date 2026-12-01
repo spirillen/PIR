@@ -2,8 +2,12 @@ import type { About, ServerConfig, ServerStats } from '@peertube/peertube-types'
 import { InstanceConnectivityStats } from '../../shared/models/index.js'
 import { countryLookup } from '../initializers/geoip.js'
 import { isTestInstance } from './core-utils.js'
+import { isRemoteServerConfigValid, isRemoteServerStatsValid } from './custom-validators/remote-instance.js'
 import { doJSONRequest } from './requests.js'
 import { faultTolerantResolve } from './utils.js'
+
+// Error whose message can be safely displayed to the user
+class InvalidRemoteInstanceError extends Error {}
 
 async function fetchInstanceConfig (host: string) {
   const path = '/api/v1/config'
@@ -52,8 +56,8 @@ async function fetchInstance (host: string) {
   const about = await fetchInstanceAbout(host)
   const { stats, connectivityStats } = await fetchInstanceStats(host)
 
-  if (!config || !stats || config.serverVersion === undefined || stats.totalVideos === undefined) {
-    throw new Error('Invalid remote host. Are you sure this is a PeerTube instance?')
+  if (!isRemoteServerConfigValid(config) || !isRemoteServerStatsValid(stats)) {
+    throw new InvalidRemoteInstanceError('Invalid remote host. Are you sure this is a PeerTube instance?')
   }
 
   return { config, stats, about, connectivityStats }
@@ -62,6 +66,7 @@ async function fetchInstance (host: string) {
 // ---------------------------------------------------------------------------
 
 export {
+  InvalidRemoteInstanceError,
   fetchInstance,
   fetchInstanceConfig,
   fetchInstanceStats,
