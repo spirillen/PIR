@@ -15,19 +15,20 @@ function listInstances (options: {
 }) {
   const { page, perPage, sort, search, categoriesOr, languagesOr, customizations } = options
 
-  const params = {
+  const params = new URLSearchParams({
     start: ((page - 1) * perPage) + '',
     count: perPage + '',
     sort
-  }
+  })
 
-  if (search) Object.assign(params, { search })
-  if (categoriesOr) Object.assign(params, { categoriesOr })
-  if (languagesOr) Object.assign(params, { languagesOr })
-  if (customizations) Object.assign(params, { customizations })
+  if (search) params.set('search', search)
+  if (customizations) params.set('customizations', customizations + '')
+
+  for (const category of categoriesOr ?? []) params.append('categoryOneOf', category)
+  for (const language of languagesOr ?? []) params.append('languageOneOf', language)
 
   const url = new URL(buildApiUrl(baseInstancePath))
-  url.search = new URLSearchParams(params).toString()
+  url.search = params.toString()
 
   return fetch(url.toString())
     .then(handleErrors)

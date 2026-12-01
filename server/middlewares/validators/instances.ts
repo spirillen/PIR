@@ -10,8 +10,14 @@ const instancesListValidator = [
   query('healthy').optional().isBoolean(),
   query('includeAllForFilterTag').optional().isBoolean(),
   query('nsfwPolicy').optional().isArray(),
-  query('languageOneOf').optional().isArray(),
-  query('categoryOneOf').optional().isArray(),
+  query('languageOneOf').optional().toArray(),
+  query('categoryOneOf').optional().toArray(),
+  query('categoryOneOf.*').isInt().toInt().withMessage('Should have valid categories'),
+
+  // Deprecated, use languageOneOf and categoryOneOf
+  query('languagesOr').optional().toArray(),
+  query('categoriesOr').optional().toArray(),
+  query('categoriesOr.*').isInt().toInt().withMessage('Should have valid categories'),
   query('minUserQuota').optional().isInt().toInt(),
 
   query('customizations').optional().isInt().toInt(),
@@ -65,7 +71,7 @@ const instancesAddValidator = [
 const instanceGetValidator = [
   param('host').custom(isHostValid).withMessage('Should have a valid host'),
 
-  async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  async (req: express.Request<{ host: string }>, res: express.Response, next: express.NextFunction) => {
     logger.debug({ parameters: req.params }, 'Checking instance get parameters')
 
     if (areValidationErrors(req, res)) return

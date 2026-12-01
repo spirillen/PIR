@@ -64,8 +64,15 @@ function formatNumber (value: number) {
   return `${calc.toLocaleString()} ${format.type}`
 }
 
+function queryValueToArray (value: string | null | (string | null)[]) {
+  const values = Array.isArray(value) ? value : [ value ]
+
+  return values.filter(v => !!v)
+}
+
 export {
   buildApiUrl,
+  queryValueToArray,
   formatBytes,
   formatNumber,
   httpErrorToString

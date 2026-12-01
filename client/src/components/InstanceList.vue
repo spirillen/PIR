@@ -117,7 +117,7 @@ import type { Instance } from '../../../shared/models/index.js'
 import { getConfig } from '../shared/config.js'
 import { listInstances } from '../shared/instance-http.js'
 import { defineComponent } from 'vue'
-import { formatNumber } from '@/shared/utils.js'
+import { formatNumber, queryValueToArray } from '@/shared/utils.js'
 
 export default defineComponent({
   components: {
@@ -230,8 +230,8 @@ export default defineComponent({
         direction: 'desc'
       },
 
-      categoriesOr: undefined,
-      languagesOr: undefined,
+      categoriesOr: undefined as string[],
+      languagesOr: undefined as string[],
       customizations: undefined
     }
   },
@@ -355,11 +355,11 @@ export default defineComponent({
             break
 
           case 'categoriesOr':
-            this.categoriesOr = this.$route.query[key]
+            this.categoriesOr = queryValueToArray(this.$route.query[key])
             break
 
           case 'languagesOr':
-            this.languagesOr = this.$route.query[key]
+            this.languagesOr = queryValueToArray(this.$route.query[key])
             break
 
           case 'customizations':
