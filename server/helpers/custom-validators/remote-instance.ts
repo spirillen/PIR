@@ -83,6 +83,7 @@ function isRemoteServerStatsValid (stats: unknown) {
 // ---------------------------------------------------------------------------
 
 export {
+  isPGInteger,
   isRemoteServerConfigValid,
   isRemoteServerStatsValid
 }

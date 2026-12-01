@@ -5,7 +5,6 @@ import {
   GlobalStats,
   GlobalStatsHistory,
   InstanceConnectivityStats,
-  InstanceCustomizations,
   InstanceFilters,
   InstanceStatsHistory
 } from '../../../shared/models/index.js'
@@ -133,13 +132,18 @@ async function createInstance (options: {
 }) {
   const { host, config, stats, about, connectivityStats } = options
 
+  // Compute them like the scheduler does, so an instance that cannot be updated cannot be added
+  const { categories, languages, customizations } = InstanceModel.buildDerivedAttributes({ config, about })
+
   const instanceCreated = await InstanceModel.create({
     host,
     config,
     stats,
     about,
     connectivityStats,
-    customizations: InstanceCustomizations.NONE
+    categories,
+    languages,
+    customizations
   })
 
   logger.info('Instance %s created.', host)

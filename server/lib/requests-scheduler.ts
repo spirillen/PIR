@@ -40,16 +40,27 @@ export class RequestsScheduler {
     const instances = await InstanceModel.listLivingWithId()
 
     await Bluebird.map(instances, async instance => {
+      let fetched: Awaited<ReturnType<typeof fetchInstance>>
+
       try {
-        const { config, stats, about, connectivityStats } = await fetchInstance(instance.host)
+        fetched = await fetchInstance(instance.host)
+      } catch (err) {
+        badInstances.push(instance.id)
+        logger.warn({ err }, `Cannot fetch ${instance.host} instance.`)
+        return
+      }
+
+      // The remote instance is reachable: a failure when saving its data is our fault, so do not change its score
+      try {
+        const { config, stats, about, connectivityStats } = fetched
+
         await InstanceModel.updateInstance({ id: instance.id, config, stats, about, connectivityStats })
         await HistoryModel.addEntryIfNeeded(instance.id, stats)
 
         goodInstances.push(instance.id)
         logger.info(`Updated ${instance.host} instance.`)
       } catch (err) {
-        badInstances.push(instance.id)
-        logger.warn({ err }, `Cannot update ${instance.host} instance.`)
+        logger.error({ err }, `Cannot save ${instance.host} instance data.`)
       }
     }, { concurrency: CONCURRENCY_REQUESTS })
 

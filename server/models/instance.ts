@@ -3,6 +3,7 @@ import { FindAndCountOptions, literal, Op, QueryTypes, WhereOptions } from 'sequ
 import { AllowNull, Column, CreatedAt, DataType, Default, Is, IsInt, Max, Model, Table, UpdatedAt } from 'sequelize-typescript'
 import { Instance, InstanceConnectivityStats, InstanceCustomizations, InstanceFilters, InstanceHost } from '../../shared/models/index.js'
 import { isHostValid } from '../helpers/custom-validators/instances.js'
+import { isPGInteger } from '../helpers/custom-validators/remote-instance.js'
 import { logger } from '../helpers/logger.js'
 import { INSTANCE_SCORE } from '../initializers/constants.js'
 import { getSort, throwIfNotValid } from './utils.js'
@@ -155,48 +156,7 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
   }) {
     const { id, config, stats, about, connectivityStats } = options
 
-    const categories = about?.instance && Array.isArray(about.instance.categories)
-      ? about.instance.categories
-      : []
-
-    const languages = about?.instance && Array.isArray(about.instance.languages)
-      ? about.instance.languages
-      : []
-
-    let customizations = InstanceCustomizations.NONE
-
-    if (config?.instance?.name && config.instance.name !== 'PeerTube') {
-      customizations |= InstanceCustomizations.NAME
-    }
-
-    if (
-      config?.instance?.shortDescription &&
-      // eslint-disable-next-line max-len
-      config.instance.shortDescription !==
-        'PeerTube, an ActivityPub-federated video streaming platform using P2P directly in your web browser.'
-    ) {
-      customizations |= InstanceCustomizations.SHORT_DESCRIPTION
-    }
-
-    if (about?.instance?.description && about.instance.description !== 'Welcome to this PeerTube instance!') {
-      customizations |= InstanceCustomizations.DESCRIPTION
-    }
-
-    if (about?.instance?.terms && about.instance.terms !== 'No terms for now.') {
-      customizations |= InstanceCustomizations.TERMS
-    }
-
-    if (config?.homepage?.enabled) {
-      customizations |= InstanceCustomizations.HOMEPAGE
-    }
-
-    if (((config?.instance as any)?.banners || []).length !== 0) {
-      customizations |= InstanceCustomizations.BANNER
-    }
-
-    if (((config?.instance as any)?.avatars || []).length !== 0) {
-      customizations |= InstanceCustomizations.AVATAR
-    }
+    const { categories, languages, customizations } = InstanceModel.buildDerivedAttributes({ config, about })
 
     // Keep the existing JSONB value if it did not change: PG then reuses the existing TOAST data instead of compressing/writing it again
     // config and about are big and rarely change
@@ -234,6 +194,58 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
         customizations
       }
     })
+  }
+
+  static buildDerivedAttributes (options: {
+    config: ServerConfig
+    about: About
+  }) {
+    const { config, about } = options
+
+    const categories: number[] = Array.isArray(about?.instance?.categories)
+      ? about.instance.categories.filter(c => isPGInteger(c))
+      : []
+
+    const languages: string[] = Array.isArray(about?.instance?.languages)
+      ? about.instance.languages.filter(l => typeof l === 'string' && !l.includes('\0'))
+      : []
+
+    let customizations = InstanceCustomizations.NONE
+
+    if (config?.instance?.name && config.instance.name !== 'PeerTube') {
+      customizations |= InstanceCustomizations.NAME
+    }
+
+    if (
+      config?.instance?.shortDescription &&
+      // eslint-disable-next-line max-len
+      config.instance.shortDescription !==
+        'PeerTube, an ActivityPub-federated video streaming platform using P2P directly in your web browser.'
+    ) {
+      customizations |= InstanceCustomizations.SHORT_DESCRIPTION
+    }
+
+    if (about?.instance?.description && about.instance.description !== 'Welcome to this PeerTube instance!') {
+      customizations |= InstanceCustomizations.DESCRIPTION
+    }
+
+    if (about?.instance?.terms && about.instance.terms !== 'No terms for now.') {
+      customizations |= InstanceCustomizations.TERMS
+    }
+
+    if (config?.homepage?.enabled) {
+      customizations |= InstanceCustomizations.HOMEPAGE
+    }
+
+    if (((config?.instance as any)?.banners || []).length !== 0) {
+      customizations |= InstanceCustomizations.BANNER
+    }
+
+    if (((config?.instance as any)?.avatars || []).length !== 0) {
+      customizations |= InstanceCustomizations.AVATAR
+    }
+
+    return { categories, languages, customizations }
   }
 
   static async removeBadInstances () {
