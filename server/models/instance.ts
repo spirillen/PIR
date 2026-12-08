@@ -626,11 +626,27 @@ export class InstanceModel extends Model<Partial<InstanceModel>> {
   private formatActorImage (host: string, actorImages: ActorImage[]) {
     if (!Array.isArray(actorImages)) return []
 
+    return actorImages
+      .map(i => ({ width: i?.width, url: this.buildActorImageUrl(host, i) }))
+      .filter(i => !!i.url)
+  }
+
+  private buildActorImageUrl (host: string, actorImage: ActorImage & { fileUrl?: string }) {
+    // May be on another host (object storage). Only allow https URLs to prevent javascript:, data: etc
+    if (typeof actorImage?.fileUrl === 'string') {
+      try {
+        const url = new URL(actorImage.fileUrl)
+        if (url.protocol === 'https:') return url.toString()
+      } catch {}
+    }
+
+    // Older PeerTube versions only provide a path
     // Ensure the path cannot change the URL authority (https://host@evil.example)
-    return actorImages.filter(i => typeof i?.path === 'string' && i.path.startsWith('/')).map(i => ({
-      width: i.width,
-      url: `https://${host}${i.path}`
-    }))
+    if (typeof actorImage?.path === 'string' && actorImage.path.startsWith('/')) {
+      return `https://${host}${actorImage.path}`
+    }
+
+    return undefined
   }
 
   toHostFormattedJSON (): InstanceHost {
